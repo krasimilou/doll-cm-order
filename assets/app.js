@@ -141,7 +141,7 @@
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
     var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">尚可委託的瓦娃隻數</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div><div class="quota-left">剩餘 ' + it.remaining + ' 隻</div></div></div>';
+    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託進度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
   }
 
   function buildCart() {
@@ -166,7 +166,7 @@
       el.classList.toggle('soldout', soldOut);
       var warn = el.querySelector('.cart-warn');
       warn.hidden = !soldOut;
-      warn.textContent = soldOut && q > 0 ? '額滿，已額滿：送出將不會正取，請按 － 移除' : '額滿，已額滿';
+      warn.textContent = soldOut && q > 0 ? '本期委託名額已滿' : '本期委託名額已滿';
     });
     var t = cartTotals(state.cart, state.items);
     $('#totals').innerHTML = '合計 <b>' + t.count + '</b> 個' + (t.amount != null && t.count > 0 ? '，預估 <b>$' + t.amount + '</b>' : '');
@@ -297,7 +297,7 @@
       if (res.reason === 'invalid') { showErrors(res.errors || []); return; }
       if (res.reason === 'not_open' || res.reason === 'closed' || res.reason === 'full') {
         $('#submit-err').textContent = res.reason === 'not_open' ? '還沒到開放時間喔，請等倒數結束' : res.reason === 'full' ? '本次名額已滿，未取得委託名額。' : '本次委託已關閉';
-        if(res.reason === 'full') { $('#order-form').hidden=true; $('#result').hidden=false; $('#r-title').textContent='本次名額已滿'; $('#r-list').innerHTML=''; $('#r-lines').innerHTML=''; $('#r-note').textContent='本次未取得委託名額。'; $('#again-btn').hidden=true; }
+        if(res.reason === 'full') { $('#order-form').hidden=true; $('#result').hidden=false; $('#r-title').textContent='本次名額已滿'; $('#r-list').innerHTML=''; $('#r-lines').innerHTML=''; $('#r-note').textContent='您的表單送達時，本期製作名額已全數額滿。感謝您的喜愛！'; $('#again-btn').hidden=true; }
         loadGroup(); return;
       }
       if (res.reason === 'not_found') { show('notfound'); return; }
@@ -312,11 +312,11 @@
     var cls = r.result === RESULT.all ? 'ok' : r.result === RESULT.part ? 'part' : 'none';
     var box = $('#result');
     box.className = 'card result ' + cls;
-    $('#r-title').textContent = r.result === RESULT.all ? '🧵 委託登記成功（全數正取）' : r.result === RESULT.part ? '🧵 委託登記成功（部分正取）' : '登記完成（未錄取）';
+    $('#r-title').textContent = r.result === RESULT.all ? '🧵 委託登記成功（全數取得本期名額）' : r.result === RESULT.part ? '🧵 委託登記成功（部分取得本期名額）' : '本期委託名額已滿';
     var o = state.sentOrder || {};
     var rows = [['訂單編號', r.orderId], ['暱稱', o.nickname || ''], ['社群帳號', o.account || ''],
-      ['申請數量', r.requested + ' 隻'], ['正取數量', r.accepted + ' 隻'],
-      ['未接受數量', (r.requested - r.accepted) + ' 隻'], ['狀態', r.result], ['送出時間', fmtTime(r.createdAt)]];
+      ['申請數量', r.requested + ' 隻'], ['本期取得名額', r.accepted + ' 隻'],
+      ['超出本期名額', (r.requested - r.accepted) + ' 隻'], ['狀態', r.result === RESULT.all ? '全數取得本期名額' : r.result === RESULT.part ? '部分取得本期名額' : '本期委託名額已滿'], ['送出時間', fmtTime(r.createdAt)]];
     $('#r-list').innerHTML = rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
     // 訂單明細：依分類分段，小計只算正取
     var secs = resultSections(r.lines, state.items);
@@ -332,8 +332,8 @@
     var hasAmount = r.amount !== '' && r.amount != null;
     if (hasAmount) html += '<tr class="total"><td colspan="4">正取金額合計</td><td>$' + esc(r.amount) + '</td></tr>';
     $('#r-lines').innerHTML = '';
-    $('#r-note').textContent = r.result === RESULT.part ? '超出本期名額的部分將另行私噗確認後續工期。' : '將於一週內發送私噗，確認委託內容及報價。';
-    $('#again-btn').hidden = false;
+    $('#r-note').textContent = r.result === RESULT.part ? '超出本期名額的部分將另行私噗確認後續工期。' : r.result === RESULT.all ? '將於一週內發送私噗，確認委託內容及報價。' : '您的表單送達時，本期製作名額已全數額滿。感謝您的喜愛！';
+    $('#again-btn').hidden = r.result !== RESULT.all;
     console.log('[GBF] result card id=%s sections=%s amount=%s', r.orderId, secs.map(function (x) { return x.category + ':' + x.lines.length; }).join(','), hasAmount ? r.amount : '-');
     $('#order-form').hidden = true;
     box.hidden = false;
