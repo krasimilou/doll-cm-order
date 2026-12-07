@@ -84,7 +84,7 @@
       $('#home-list').innerHTML = groups.map(function (g) {
         var when = g.status === 'upcoming' ? fmtShort(g.openAt) + ' 開放' : (g.closeAt ? fmtShort(g.closeAt) + ' 截止' : '');
         return '<a class="home-item" href="' + esc(withMock('?g=' + encodeURIComponent(g.id))) + '" data-g="' + esc(g.id) + '">' +
-          '<span class="hero-icon">' + esc(g.icon || '🛍️') + '</span><span><b>' + esc(g.title) + '</b>' +
+          '<span class="hero-icon">' + esc('🧸') + '</span><span><b>' + esc("前往填寫表單") + '</b>' +
           '<span class="badge">' + esc(STATUS_TEXT[g.status] || '') + '</span> <span class="muted small">' + esc(when) + '</span></span></a>';
       }).join('');
       $('#home-empty').hidden = groups.length > 0;
@@ -109,6 +109,7 @@
       state.group = res.group;
       var wasOut = {}; (state.items || []).forEach(function (i) { wasOut[i.code] = i.remaining <= 0; });
       state.items = res.items;
+      if (state.items.length !== 1) { show('loading'); $('#loading').textContent = '委託品項設定異常，請聯絡糸結作坊。'; state.group = null; return; }
       res.items.forEach(function (i) { var o = i.remaining <= 0; if (wasOut[i.code] !== undefined && wasOut[i.code] !== o) console.log('[GBF] item %s soldout=%s remaining=%s', i.code, o, i.remaining); });
       state.lastPoll = Date.now();
       console.log('[GBF] status=%s offset=%sms items=%s', res.group.status, state.offset,
@@ -121,12 +122,12 @@
   function render() {
     var g = state.group;
     document.title = g.title + '｜瓦娃委託';
-    $('#g-icon').textContent = g.icon || '🛍️';
-    $('#g-title').textContent = g.title;
+    $('#g-icon').textContent = '🧸';
+    $('#g-title').textContent = '瓦娃委託填單處';
     $('#g-subtitle').textContent = g.subtitle || '';
     $('#g-subtitle').hidden = !g.subtitle;
     $('#g-badge').textContent = STATUS_TEXT[g.status] || '';
-    $('#g-cap').textContent = '名額依有效表單送出順序分配，不限制每人委託隻數。';
+    $('#g-cap').textContent = '不限制每人委託隻數，只要求設定資料清楚。';
     $('#g-note').textContent = g.note || '';
     $('#g-note').hidden = !g.note;
     renderQuota();
@@ -137,15 +138,10 @@
   }
 
   function renderQuota() {
-    $('#quota-list').innerHTML = sectioned(function (it) {
-      var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-      var full = it.remaining <= 0;
-      return '<div class="quota' + (full ? ' full' : '') + '" data-code="' + esc(it.code) + '">' + thumbBox(it) +
-        '<div class="quota-main"><div class="quota-top"><span class="quota-name">' + esc(it.name) + priceText(it) + '</span>' +
-        '<span class="quota-num">' + it.taken + ' / ' + it.quota + '</span></div>' +
-        '<div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
-        '<div class="quota-left">' + (full ? '額滿（已額滿）' : '剩餘 ' + it.remaining + ' 隻') + '</div></div></div>';
-    });
+    var it = state.items[0];
+    if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
+    var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
+    $('#quota-list').innerHTML = '<h3 class="sec-title">預購商品</h3><div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">尚可委託的瓦娃隻數</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div><div class="quota-left">剩餘 ' + it.remaining + ' 隻</div></div></div>';
   }
 
   function buildCart() {
@@ -161,6 +157,7 @@
     });
     var g = state.group;
     $('#check-wrap').hidden = false;
+    $('#f-check').checked = true;
     $('#check-text').textContent = '我已閱讀並接受上述委託說明（必勾）';
   }
 
@@ -251,7 +248,7 @@
     return {
       g: gid, clientId: clientIdFor(localStorage, gid, uuid),
       nickname: $('#f-nick').value.trim(), account: $('#f-account').value.trim(),
-      check: $('#f-check').checked, items: items, extra: {role: (($('input[name="'+k+'"]:checked') || {}).value || ''),roleOther: $('#f-roleOther').value.trim(),setting: $('#f-setting').value.trim(),colors: $('#f-colors').value.trim(),blush: (($('input[name="'+k+'"]:checked') || {}).value || ''),hair: (($('input[name="'+k+'"]:checked') || {}).value || ''),face: (($('input[name="'+k+'"]:checked') || {}).value || ''),photo: (($('input[name="'+k+'"]:checked') || {}).value || ''),remark: $('#f-remark').value.trim(),store: $('#f-store').value.trim(),recipient: $('#f-recipient').value.trim(),phone: $('#f-phone').value.trim()}
+      check: $('#f-check').checked, items: items, extra: {role: (($('input[name="role"]:checked') || {}).value || ''),roleOther: $('#f-roleOther').value.trim(),setting: $('#f-setting').value.trim(),blush: (($('input[name="blush"]:checked') || {}).value || ''),hair: (($('input[name="hair"]:checked') || {}).value || ''),face: (($('input[name="face"]:checked') || {}).value || ''),photo: (($('input[name="photo"]:checked') || {}).value || ''),remark: $('#f-remark').value.trim(),store: $('#f-store').value.trim(),recipient: $('#f-recipient').value.trim(),phone: $('#f-phone').value.trim()}
     };
   }
 
@@ -356,7 +353,7 @@
     state.cart = {};
     $('#order-form').reset();
     $('#field-roleOther').hidden = true;
-    $('#f-check').checked = false;
+    $('#f-check').checked = true;
     clearErrors();
     renderCart();
     $('#result').hidden = true;
@@ -409,7 +406,16 @@
     if(api.mock){var notice=document.createElement('p');notice.className='note center';notice.textContent='測試模式：資料僅存於此瀏覽器，請勿填真實個資。';document.querySelector('main').prepend(notice);}
     if (!api.mock && !(typeof API_URL !== 'undefined' && API_URL)) { show('nobackend'); return; }
     $('#home-link').href = withMock('./');
-    if (!gid) { loadHome(); return; }
+    if (!gid || sessionStorage.getItem('itosubi-guide:'+gid) !== 'yes') {
+      $('#guide-content').innerHTML = COMMISSION_GUIDE;
+      loadHome();
+      $('#home-list').addEventListener('click', function(e) {
+        var a=e.target.closest('[data-g]'); if(!a)return;
+        if (!$('#guide-agree').checked) { e.preventDefault(); alert('請先閱讀並勾選同意委託說明。'); return; }
+        sessionStorage.setItem('itosubi-guide:'+a.dataset.g,'yes');
+      });
+      return;
+    }
     bind();
     loadGroup();
     setInterval(tick, 1000);

@@ -159,7 +159,6 @@ function validateOrder(order, group, groupItems) {
   if (!["版權角", "原創角", "夢向OC", "其他"].includes(extra.role)) errors.push("role");
   if (extra.role === "其他" && !str_(extra.roleOther)) errors.push("roleOther");
   if (!/^https?:\/\/[^\s]+$/i.test(str_(extra.setting))) errors.push("setting");
-  if (!/^https?:\/\/[^\s]+$/i.test(str_(extra.colors))) errors.push("colors");
   if (!["⭕腮紅 ⭕掛繩", "⭕腮紅 ❌掛繩", "❌腮紅 ⭕掛繩", "❌腮紅 ❌掛繩"].includes(extra.blush)) errors.push("blush");
   if (!["多層次", "單片", "單片假髮縫"].includes(extra.hair)) errors.push("hair");
   if (!["簡單臉", "其他臉"].includes(extra.face)) errors.push("face");
