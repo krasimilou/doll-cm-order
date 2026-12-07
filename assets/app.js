@@ -141,24 +141,14 @@
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
     var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-    $('#quota-list').innerHTML = '<h3 class="sec-title">預購商品</h3><div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">尚可委託的瓦娃隻數</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div><div class="quota-left">剩餘 ' + it.remaining + ' 隻</div></div></div>';
+    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">尚可委託的瓦娃隻數</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div><div class="quota-left">剩餘 ' + it.remaining + ' 隻</div></div></div>';
   }
 
   function buildCart() {
     state.built = true;
-    $('#cart-list').innerHTML = sectioned(function (it) {
-      return '<div class="cart-item" data-code="' + esc(it.code) + '">' + thumbBox(it) +
-        '<div class="cart-info"><b><span class="item-name">' + esc(it.name) + '</span>' + priceText(it) + '</b>' +
-        (it.maxPerOrder > 0 ? '<span class="muted small">每單最多 ' + it.maxPerOrder + ' 個</span>' : '') +
-        '<span class="cart-warn" hidden>額滿，已額滿</span><p class="err" data-err="qty_' + esc(it.code) + '"></p></div>' +
-        '<div class="stepper"><button type="button" data-step="-1" aria-label="減少 ' + esc(it.name) + '">－</button>' +
-        '<output aria-live="polite">0</output>' +
-        '<button type="button" data-step="1" aria-label="增加 ' + esc(it.name) + '">＋</button></div></div>';
-    });
-    var g = state.group;
-    $('#check-wrap').hidden = false;
-    $('#f-check').checked = true;
-    $('#check-text').textContent = '我已閱讀並接受上述委託說明（必勾）';
+    var it = state.items[0];
+    $('#cart-list').innerHTML = '<div class="cart-item" data-code="' + esc(it.code) + '"><div class="cart-info"><b>本次委託隻數 *</b><span class="cart-warn" hidden>已額滿</span><p class="err" data-err="qty_' + esc(it.code) + '"></p></div><div class="stepper"><button type="button" data-step="-1" aria-label="減少隻數">－</button><output aria-live="polite">0</output><button type="button" data-step="1" aria-label="增加隻數">＋</button></div></div>';
+    $('#check-wrap').hidden = true;
   }
 
   function itemOf(code) { return state.items.filter(function (i) { return i.code === code; })[0]; }
@@ -187,6 +177,8 @@
     var open = s === 'open';
     $('#order-fields').hidden = s === 'full';
     $('#order-fields').disabled = !open || state.submitting;
+    $('#cart-list').parentElement.hidden = s === 'full' || !$('#result').hidden;
+    $$('#cart-list button').forEach(function(b){if(!open || state.submitting || !$('#result').hidden) b.disabled=true;});
     var lock = $('#form-lock');
     lock.hidden = open;
     lock.textContent = s === 'upcoming' ? '還沒開放，倒數結束後就可以填寫 ⏳' : s === 'full' ? '本次委託名額已滿，感謝支持！' : '本次委託已關閉';
@@ -248,7 +240,7 @@
     return {
       g: gid, clientId: clientIdFor(localStorage, gid, uuid),
       nickname: $('#f-nick').value.trim(), account: $('#f-account').value.trim(),
-      check: $('#f-check').checked, items: items, extra: {role: (($('input[name="role"]:checked') || {}).value || ''),roleOther: $('#f-roleOther').value.trim(),setting: $('#f-setting').value.trim(),blush: (($('input[name="blush"]:checked') || {}).value || ''),hair: (($('input[name="hair"]:checked') || {}).value || ''),face: (($('input[name="face"]:checked') || {}).value || ''),photo: (($('input[name="photo"]:checked') || {}).value || ''),remark: $('#f-remark').value.trim(),store: $('#f-store').value.trim(),recipient: $('#f-recipient').value.trim(),phone: $('#f-phone').value.trim()}
+      check: sessionStorage.getItem('itosubi-guide:'+gid) === 'yes', items: items, extra: {role: (($('input[name="role"]:checked') || {}).value || ''),roleOther: $('#f-roleOther').value.trim(),setting: $('#f-setting').value.trim(),blush: (($('input[name="blush"]:checked') || {}).value || ''),hair: (($('input[name="hair"]:checked') || {}).value || ''),face: (($('input[name="face"]:checked') || {}).value || ''),photo: (($('input[name="photo"]:checked') || {}).value || ''),remark: $('#f-remark').value.trim(),store: $('#f-store').value.trim(),recipient: $('#f-recipient').value.trim(),phone: $('#f-phone').value.trim()}
     };
   }
 
@@ -293,7 +285,7 @@
     console.log('[GBF] submit client=%s items=%s', order.clientId, JSON.stringify(order.items));
     svc.submit(order).then(function (res) {
       state.submitting = false;
-      btn.disabled = false; btn.textContent = '♡ 送出委託 ♡';
+      btn.disabled = false; btn.textContent = '提交後一週內會發送私噗，感謝委託！';
       if (res.ok) {
         console.log('[GBF] submit ok id=%s req=%s acc=%s result=%s dup=%s', res.orderId, res.requested, res.accepted, res.result, res.duplicate);
         showResult(res);
@@ -345,6 +337,7 @@
     console.log('[GBF] result card id=%s sections=%s amount=%s', r.orderId, secs.map(function (x) { return x.category + ':' + x.lines.length; }).join(','), hasAmount ? r.amount : '-');
     $('#order-form').hidden = true;
     box.hidden = false;
+    renderLock();
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     box.focus({ preventScroll: true });
   }
@@ -357,6 +350,7 @@
     clearErrors();
     renderCart();
     $('#result').hidden = true;
+    renderLock();
     $('#order-form').hidden = false;
     $('#order-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     console.log('[GBF] new order (client id reset)');
@@ -369,7 +363,7 @@
     $$('input[name=role]').forEach(function(el){el.addEventListener('change',function(){ $('#field-roleOther').hidden = el.value !== '其他'; });});
     $('#cart-list').addEventListener('click', function (e) {
       var b = e.target.closest('[data-step]');
-      if (!b) return;
+      if (!b || !state.group || state.group.status !== 'open' || state.submitting || !$('#result').hidden) return;
       var code = b.closest('.cart-item').dataset.code;
       state.cart = setQty(state.cart, code, (state.cart[code] || 0) + Number(b.dataset.step), itemOf(code));
       var err = $('[data-err="qty_' + code + '"]'); if (err) err.textContent = '';
@@ -407,7 +401,7 @@
     if (!api.mock && !(typeof API_URL !== 'undefined' && API_URL)) { show('nobackend'); return; }
     $('#home-link').href = withMock('./');
     if (!gid || sessionStorage.getItem('itosubi-guide:'+gid) !== 'yes') {
-      $('#guide-content').innerHTML = COMMISSION_GUIDE;
+      $('#guide-alt').addEventListener('click', function(){var frame=$('#guide-content iframe'); var alt='https://helpless-stingray.super.site/'; frame.src=frame.src===alt?'https://educated-circle-3af.notion.site/ebd//3b7561329ebb807db4b9ef7188a344dd':alt; $('#guide-agree').checked=false;});
       loadHome();
       $('#home-list').addEventListener('click', function(e) {
         var a=e.target.closest('[data-g]'); if(!a)return;
