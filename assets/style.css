@@ -179,7 +179,14 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 
 main{max-width:960px}.guide-copy{line-height:1.85;overflow-wrap:anywhere}.guide-copy img{display:block;width:min(100%,552px);margin:16px auto}.guide-copy h3{margin-top:20px}.home-list{margin-top:20px}@media(min-width:760px){main{padding:24px 24px 12px}.card{padding:32px}.field{margin-bottom:24px}}
 
 /* V3 desktop width and integrated quantity */
-main{width:100%;max-width:1200px;margin-inline:auto;padding-inline:clamp(12px,3vw,36px)}
+main{width:100%;max-width:1080px;margin-inline:auto;padding-inline:clamp(12px,3vw,36px)}
 #guide-content iframe{display:block;width:100%;height: min(85vh,900px);min-height:480px;border:0;border-radius:12px;background:#fff}
 #guide-content{margin-bottom:20px} .quota-picker{margin:12px 0 0}.quota-picker .cart-item{background:#faf6f0;border:0;padding:14px}.quota-picker .cart-info{min-width:0}.quota-picker .err:empty{display:none}
 @media(max-width:600px){#guide-content iframe{height:70vh;min-height:360px}.quota-picker .cart-item{padding:10px}.quota-picker .stepper button{width:36px;height:36px}}
+
+/* V4: compact radio choices; retain native keyboard controls */
+#g-cap{white-space:pre-line;line-height:1.7}
+.choices:not(.hair-choices){justify-items:start;gap:6px;margin-top:6px}
+.choices:not(.hair-choices) label{min-height:36px;padding:5px 12px;gap:7px;border-radius:9px;line-height:1.4}
+.choices input[type=radio]{min-height:0;padding:0;margin:0;width:16px;height:16px;flex:none}
+.choices:not(.hair-choices) label:has(input:checked){background:var(--soft);border-color:var(--main-dark)}

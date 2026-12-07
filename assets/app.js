@@ -127,7 +127,7 @@
     $('#g-subtitle').textContent = g.subtitle || '';
     $('#g-subtitle').hidden = !g.subtitle;
     $('#g-badge').textContent = STATUS_TEXT[g.status] || '';
-    $('#g-cap').textContent = '不限制每人委託隻數，只要求設定資料清楚。';
+    $('#g-cap').textContent = '不限制每人委託隻數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 若當期委託總數超出製作上限，超出部分將依排單順序延至下一工期。';
     $('#g-note').textContent = g.note || '';
     $('#g-note').hidden = !g.note;
     renderQuota();
@@ -401,7 +401,6 @@
     if (!api.mock && !(typeof API_URL !== 'undefined' && API_URL)) { show('nobackend'); return; }
     $('#home-link').href = withMock('./');
     if (!gid || sessionStorage.getItem('itosubi-guide:'+gid) !== 'yes') {
-      $('#guide-alt').addEventListener('click', function(){var frame=$('#guide-content iframe'); var alt='https://helpless-stingray.super.site/'; frame.src=frame.src===alt?'https://educated-circle-3af.notion.site/ebd//3b7561329ebb807db4b9ef7188a344dd':alt; $('#guide-agree').checked=false;});
       loadHome();
       $('#home-list').addEventListener('click', function(e) {
         var a=e.target.closest('[data-g]'); if(!a)return;
