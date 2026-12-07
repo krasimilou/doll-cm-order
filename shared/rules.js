@@ -9,7 +9,7 @@
 var GROUP_COLS = ['團號', '標題', '副標', '圖示', '開放時間', '截止時間', '每人上限', '勾選題', '勾選必填', '說明', '顯示', '送出前確認'];
 var ITEM_COLS = ['團號', '品項代碼', '圖示', '名稱', '名額', '單價', '圖片', '每單上限', '分類'];
 var ORDER_COLS = ['訂單編號', '團號', '送出時間', '暱稱', '社群帳號', '帳號鍵', '勾選題', '申請明細', '正取明細',
-  '申請數', '正取數', '金額', '結果', '狀態', '團主備註', 'clientId', '原始資料'];
+  '申請數', '正取數', '金額', '結果', '狀態', '團主備註', 'clientId', '原始資料', '委託角色類型', '其他角色類型', '設定圖連結', '眉毛＋瞳色繡線＋頭髮理想色截圖連結', '是否要腮紅、掛繩', '髮片偏好', '五官風格偏好', '是否要拍縫製途中照', '備註區', '門市名稱＋店號', '收件人本名', '手機號碼'];
 var DETAIL_COLS = ['訂單編號', '團號', '品項代碼', '品項名稱', '申請數', '正取數'];
 
 var RESULT = { all: '正取', part: '部分正取', none: '未錄取' };
@@ -109,7 +109,8 @@ function driveImageUrl(url) {
 /* ---------- 狀態 ---------- */
 function groupStatus(group, now, remainingTotal) {
   var t = now.getTime();
-  if (group.openAt && t < group.openAt.getTime()) return 'upcoming';
+  if (!group.openAt) return 'closed';
+  if (t < group.openAt.getTime()) return 'upcoming';
   if (group.closeAt && t > group.closeAt.getTime()) return 'closed';
   if (remainingTotal <= 0) return 'full';
   return 'open';
@@ -152,6 +153,22 @@ function itemUsage(groupId, items, orderRows, detailRows) {
 function validateOrder(order, group, groupItems) {
   var errors = [];
   order = order || {};
+  var extra = order.extra || {};
+  if (order.check !== true) errors.push("check");
+  if (!/^https?:\/\/(?:www\.)?plurk\.com\/[A-Za-z0-9_]+\/?(?:[?#].*)?$/i.test(str_(order.account))) errors.push("account");
+  if (!["版權角", "原創角", "夢向OC", "其他"].includes(extra.role)) errors.push("role");
+  if (extra.role === "其他" && !str_(extra.roleOther)) errors.push("roleOther");
+  if (!/^https?:\/\/[^\s]+$/i.test(str_(extra.setting))) errors.push("setting");
+  if (!/^https?:\/\/[^\s]+$/i.test(str_(extra.colors))) errors.push("colors");
+  if (!["⭕腮紅 ⭕掛繩", "⭕腮紅 ❌掛繩", "❌腮紅 ⭕掛繩", "❌腮紅 ❌掛繩"].includes(extra.blush)) errors.push("blush");
+  if (!["多層次", "單片", "單片假髮縫"].includes(extra.hair)) errors.push("hair");
+  if (!["簡單臉", "其他臉"].includes(extra.face)) errors.push("face");
+  if (!["⭕想看", "❌不用"].includes(extra.photo)) errors.push("photo");
+  if (!str_(extra.store)) errors.push("store");
+  if (!str_(extra.recipient)) errors.push("recipient");
+  if (!str_(extra.phone)) errors.push("phone");
+  if (!/^[0-9+() .-]{6,30}$/.test(str_(extra.phone))) errors.push("phone");
+  if (JSON.stringify(extra).length > 20000) errors.push("extra");
   if (!str_(order.nickname)) errors.push('nickname');
   if (!str_(order.account)) errors.push('account');
   var items = order.items && typeof order.items === 'object' ? order.items : {};
@@ -252,6 +269,18 @@ function orderToRows(order, group, groupItems, alloc, meta) {
     '申請數': alloc.requested, '正取數': alloc.accepted, '金額': amountOf(alloc.lines, groupItems),
     '結果': alloc.result, '狀態': '', '團主備註': '', 'clientId': str_(order.clientId), '原始資料': JSON.stringify(order)
   };
+  byCol["委託角色類型"] = textCell_((order.extra || {}).role);
+  byCol["其他角色類型"] = textCell_((order.extra || {}).roleOther);
+  byCol["設定圖連結"] = textCell_((order.extra || {}).setting);
+  byCol["眉毛＋瞳色繡線＋頭髮理想色截圖連結"] = textCell_((order.extra || {}).colors);
+  byCol["是否要腮紅、掛繩"] = textCell_((order.extra || {}).blush);
+  byCol["髮片偏好"] = textCell_((order.extra || {}).hair);
+  byCol["五官風格偏好"] = textCell_((order.extra || {}).face);
+  byCol["是否要拍縫製途中照"] = textCell_((order.extra || {}).photo);
+  byCol["備註區"] = textCell_((order.extra || {}).remark);
+  byCol["門市名稱＋店號"] = textCell_((order.extra || {}).store);
+  byCol["收件人本名"] = textCell_((order.extra || {}).recipient);
+  byCol["手機號碼"] = textCell_((order.extra || {}).phone);
   var detailRows = alloc.lines.map(function (l) {
     var d = { '訂單編號': meta.orderId, '團號': group.id, '品項代碼': l.code, '品項名稱': l.name, '申請數': l.requested, '正取數': l.accepted };
     return DETAIL_COLS.map(function (k) { return d[k]; });

@@ -1,18 +1,18 @@
 /* 主色在這裡改（見《使用說明》改主色） */
 :root {
-  --main: #a8777a;       /* 主色：按鈕、大字、進度條 */
-  --main-dark: #8e5a5e;  /* 深主色：按下、標題 */
-  --soft: #f6e8e8;       /* 淡主色：徽章、小卡底 */
-  --bg: #f7f1ef;         /* 頁面底色 */
-  --ink: #4a3f3f;        /* 文字 */
-  --muted: #9a8a8a;      /* 次要文字 */
-  --line: #eadcdc;       /* 邊框 */
+  --main: #b48e6c;       /* 主色：按鈕、大字、進度條 */
+  --main-dark: #9a7658;  /* 深主色：按下、標題 */
+  --soft: #f0e5d6;       /* 淡主色：徽章、小卡底 */
+  --bg: #f6f1eb;         /* 頁面底色 */
+  --ink: #796554;        /* 文字 */
+  --muted: #887460;      /* 次要文字 */
+  --line: #e4d8c8;       /* 邊框 */
   --ok: #e8f2e9;         /* 正取底色 */
   --ok-ink: #3f6b47;
   --part: #fbf1df;       /* 部分正取底色 */
   --part-ink: #8a6420;
-  --none: #f3eded;       /* 未錄取底色 */
-  --none-ink: #8a6a6a;
+  --none: #f3eee8;       /* 未錄取底色 */
+  --none-ink: #887460;
   --warn: #c0392b;
 }
 
@@ -50,13 +50,13 @@ a { color: var(--main-dark); }
 
 /* 名額卡 */
 .quota-list { display: grid; gap: 12px; }
-.quota { display: flex; gap: 12px; align-items: center; background: #fbf7f6; border-radius: 16px; padding: 12px 14px; }
+.quota { display: flex; gap: 12px; align-items: center; background: #fbf7f1; border-radius: 16px; padding: 12px 14px; }
 .quota-main { flex: 1; min-width: 0; }
 .quota-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
 .quota-name { overflow-wrap: anywhere; }
 .quota-num { flex: none; font-variant-numeric: tabular-nums; }
 .price { font-weight: 400; color: var(--muted); font-size: 14px; }
-.bar { height: 10px; border-radius: 99px; background: #efe3e3; margin: 8px 0 4px; overflow: hidden; }
+.bar { height: 10px; border-radius: 99px; background: #ede2d3; margin: 8px 0 4px; overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 99px; background: var(--main); opacity: .7; transition: width .6s ease; }
 .quota-left { font-size: 13px; color: var(--muted); }
 .quota.full .quota-left { color: var(--main-dark); font-weight: 700; }
@@ -98,7 +98,7 @@ input:focus { outline: 3px solid var(--soft); border-color: var(--main); }
 .totals { margin-top: 10px; text-align: right; font-size: 14px; color: var(--muted); }
 .totals b { color: var(--ink); }
 
-.check { display: flex; align-items: center; gap: 10px; min-height: 48px; background: #fbf7f6; border-radius: 14px; padding: 8px 14px; cursor: pointer; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 48px; background: #fbf7f1; border-radius: 14px; padding: 8px 14px; cursor: pointer; }
 .check input { width: 22px; height: 22px; accent-color: var(--main); flex: none; }
 
 .btn {
@@ -107,7 +107,7 @@ input:focus { outline: 3px solid var(--soft); border-color: var(--main); }
   background: var(--main-dark); border: 0; border-radius: 16px; cursor: pointer; transition: transform .15s, background .2s;
 }
 .btn:active { transform: scale(.98); }
-.btn:disabled { background: #c9b0b1; cursor: wait; }
+.btn:disabled { background: #cbb69e; cursor: wait; }
 .btn-ghost { background: #fff; color: var(--main-dark); border: 1px solid var(--main); }
 .btn-small { width: auto; min-height: 44px; margin: 12px auto 0; padding: 8px 22px; font-size: 15px; }
 
@@ -126,7 +126,7 @@ input:focus { outline: 3px solid var(--soft); border-color: var(--main); }
 
 /* 首頁 */
 .home-list { display: grid; gap: 10px; }
-.home-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; background: #fbf7f6; border-radius: 16px; padding: 14px; }
+.home-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; background: #fbf7f1; border-radius: 16px; padding: 14px; }
 .home-item .hero-icon { font-size: 32px; }
 .home-item b { display: block; }
 .home-item .badge { padding: 2px 10px; font-size: 12px; }
@@ -147,7 +147,7 @@ input:focus { outline: 3px solid var(--soft); border-color: var(--main); }
 .quota.full .thumb, .quota.full .thumb-emoji, .cart-item.soldout .thumb, .cart-item.soldout .thumb-emoji { filter: grayscale(1); opacity: .55; }
 .quota.full .quota-name, .cart-item.soldout .item-name { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
 .quota.full .quota-left { color: var(--warn); }
-.cart-item.soldout { background: #faf6f6; }
+.cart-item.soldout { background: #faf6f0; }
 .cart-item.soldout .cart-warn { color: var(--warn); font-weight: 700; }
 
 /* 分類標題 */
@@ -173,3 +173,5 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 
   .big.open { animation: none; }
   .bar span, .btn { transition: none; }
 }
+
+.brand{display:block;width:min(85%,320px);height:auto;margin:0 auto 12px}.hero .hero-icon{font-size:32px}.guide{background:#faf6f0;border-radius:14px;padding:14px;margin:16px 0;color:var(--ink);font-size:14px}.guide img{width:100%;height:auto}.choices{display:grid;gap:8px}.choices label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:10px;border-radius:12px;cursor:pointer}.choices label:has(input:checked){background:var(--soft);border-color:var(--main-dark)}.choices input[type=radio]{width:18px;height:18px;accent-color:var(--main-dark);flex:none}.hair-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.hair-choices label{display:flex;flex-wrap:wrap;align-content:start;font-size:13px;padding:7px;gap:5px}.hair-choices img{width:100%;height:auto;border-radius:7px}.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--ink);resize:vertical}.field input[type=url],.field input[type=tel]{width:100%}.btn{background:var(--main-dark)}

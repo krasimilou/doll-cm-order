@@ -21,7 +21,7 @@
      pending         確認視窗中等待確認的訂單（確認後設 null，連點只送一次）
      sentOrder       最後送出的訂單，結果卡顯示暱稱、帳號用
 
-   品切、＋停用、剩餘名額都只是給買家看的；真正判定在後台 allocate()。log 一律 [GBF] 開頭。 */
+   額滿、＋停用、剩餘名額都只是給買家看的；真正判定在後台 allocate()。log 一律 [GBF] 開頭。 */
 (function () {
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
@@ -64,8 +64,8 @@
       ? '<button type="button" class="thumb" data-zoom="' + esc(it.image) + '" data-alt="' + esc(it.name) + '" style="background:center/cover no-repeat url(&quot;' + esc(it.image) + '&quot;)" aria-label="放大看 ' + esc(it.name) + '"></button>'
       : '<span class="thumb-emoji" aria-hidden="true">' + esc(it.icon || '🎁') + '</span>';
   }
-  /* 縮圖＋「品切」標籤（額滿時由 .full / .soldout 顯示） */
-  function thumbBox(it) { return '<span class="thumb-wrap">' + thumbHtml(it) + '<span class="soldout-tag" aria-hidden="true">品切</span></span>'; }
+  /* 縮圖＋「額滿」標籤（額滿時由 .full / .soldout 顯示） */
+  function thumbBox(it) { return '<span class="thumb-wrap">' + thumbHtml(it) + '<span class="soldout-tag" aria-hidden="true">額滿</span></span>'; }
   function priceText(it) { return it.price == null ? '' : ' <span class="price">$' + esc(it.price) + '</span>'; }
   /* 品項依「分類」分段；整團都沒填分類時不顯示段落標題 */
   function sectioned(itemHtml) {
@@ -120,13 +120,13 @@
 
   function render() {
     var g = state.group;
-    document.title = g.title + '｜團購登記';
+    document.title = g.title + '｜瓦娃委託';
     $('#g-icon').textContent = g.icon || '🛍️';
     $('#g-title').textContent = g.title;
     $('#g-subtitle').textContent = g.subtitle || '';
     $('#g-subtitle').hidden = !g.subtitle;
     $('#g-badge').textContent = STATUS_TEXT[g.status] || '';
-    $('#g-cap').textContent = '＊各品項名額分開計算' + (g.cap > 0 ? '；每人（同一社群帳號）合計最多正取 ' + g.cap + ' 個' : '') + '。';
+    $('#g-cap').textContent = '名額依有效表單送出順序分配，不限制每人委託隻數。';
     $('#g-note').textContent = g.note || '';
     $('#g-note').hidden = !g.note;
     renderQuota();
@@ -144,7 +144,7 @@
         '<div class="quota-main"><div class="quota-top"><span class="quota-name">' + esc(it.name) + priceText(it) + '</span>' +
         '<span class="quota-num">' + it.taken + ' / ' + it.quota + '</span></div>' +
         '<div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
-        '<div class="quota-left">' + (full ? '品切（已額滿）' : '剩餘 ' + it.remaining) + '</div></div></div>';
+        '<div class="quota-left">' + (full ? '額滿（已額滿）' : '剩餘 ' + it.remaining + ' 隻') + '</div></div></div>';
     });
   }
 
@@ -154,14 +154,14 @@
       return '<div class="cart-item" data-code="' + esc(it.code) + '">' + thumbBox(it) +
         '<div class="cart-info"><b><span class="item-name">' + esc(it.name) + '</span>' + priceText(it) + '</b>' +
         (it.maxPerOrder > 0 ? '<span class="muted small">每單最多 ' + it.maxPerOrder + ' 個</span>' : '') +
-        '<span class="cart-warn" hidden>品切，已額滿</span><p class="err" data-err="qty_' + esc(it.code) + '"></p></div>' +
+        '<span class="cart-warn" hidden>額滿，已額滿</span><p class="err" data-err="qty_' + esc(it.code) + '"></p></div>' +
         '<div class="stepper"><button type="button" data-step="-1" aria-label="減少 ' + esc(it.name) + '">－</button>' +
         '<output aria-live="polite">0</output>' +
         '<button type="button" data-step="1" aria-label="增加 ' + esc(it.name) + '">＋</button></div></div>';
     });
     var g = state.group;
-    $('#check-wrap').hidden = !g.checkText;
-    $('#check-text').textContent = g.checkText + (g.checkRequired ? '（必勾）' : '');
+    $('#check-wrap').hidden = false;
+    $('#check-text').textContent = '我已閱讀並接受上述委託說明（必勾）';
   }
 
   function itemOf(code) { return state.items.filter(function (i) { return i.code === code; })[0]; }
@@ -179,7 +179,7 @@
       el.classList.toggle('soldout', soldOut);
       var warn = el.querySelector('.cart-warn');
       warn.hidden = !soldOut;
-      warn.textContent = soldOut && q > 0 ? '品切，已額滿：送出將不會正取，請按 － 移除' : '品切，已額滿';
+      warn.textContent = soldOut && q > 0 ? '額滿，已額滿：送出將不會正取，請按 － 移除' : '額滿，已額滿';
     });
     var t = cartTotals(state.cart, state.items);
     $('#totals').innerHTML = '合計 <b>' + t.count + '</b> 個' + (t.amount != null && t.count > 0 ? '，預估 <b>$' + t.amount + '</b>' : '');
@@ -187,11 +187,12 @@
 
   function renderLock() {
     var s = state.group.status;
-    var open = s === 'open' || s === 'full';
+    var open = s === 'open';
+    $('#order-fields').hidden = s === 'full';
     $('#order-fields').disabled = !open || state.submitting;
     var lock = $('#form-lock');
     lock.hidden = open;
-    lock.textContent = s === 'upcoming' ? '還沒開放，倒數結束後就可以填寫 ⏳' : '本團已截止，感謝支持 🙏';
+    lock.textContent = s === 'upcoming' ? '還沒開放，倒數結束後就可以填寫 ⏳' : s === 'full' ? '本次委託名額已滿，感謝支持！' : '本次委託已關閉';
   }
 
   /* 每秒：倒數、到點重抓、開放期間定時更新名額 */
@@ -211,7 +212,7 @@
       }
     } else if (g.status === 'open' || g.status === 'full') {
       big.textContent = g.status === 'full' ? 'FULL' : 'OPEN';
-      sub.textContent = g.closeAt ? fmtShort(g.closeAt) + ' 截止（台灣時間）' : '登記開放中';
+      sub.textContent = g.status === 'full' ? '本次委託名額已滿' : g.closeAt ? fmtShort(g.closeAt) + ' 截止（台灣時間）' : '登記開放中';
       if (g.closeAt && serverNow() > g.closeAt && !state.refreshing && Date.now() >= state.retryAt) {
         state.retryAt = Date.now() + 3000;
         loadGroup();
@@ -233,10 +234,11 @@
     clearErrors();
     var first = null;
     codes.forEach(function (c) {
+      if (!/^[A-Za-z0-9_-]+$/.test(c)) return;
       var el = $('[data-err="' + c + '"]');
       var key = c.replace(/_.*$/, '');
       if (!el) { $('#submit-err').textContent = ERR_TEXT[key] || ERR_TEXT[c] || '請檢查填寫內容'; return; }
-      el.textContent = ERR_TEXT[c] || ERR_TEXT[key] || '請檢查這一欄';
+      el.textContent = ERR_TEXT[c] || ERR_TEXT[key] || '請確認此欄已正確填寫';
       var f = el.closest('.field'); if (f) f.classList.add('has-err');
       if (!first) first = el;
     });
@@ -249,18 +251,18 @@
     return {
       g: gid, clientId: clientIdFor(localStorage, gid, uuid),
       nickname: $('#f-nick').value.trim(), account: $('#f-account').value.trim(),
-      check: $('#f-check').checked, items: items
+      check: $('#f-check').checked, items: items, extra: {role: (($('input[name="'+k+'"]:checked') || {}).value || ''),roleOther: $('#f-roleOther').value.trim(),setting: $('#f-setting').value.trim(),colors: $('#f-colors').value.trim(),blush: (($('input[name="'+k+'"]:checked') || {}).value || ''),hair: (($('input[name="'+k+'"]:checked') || {}).value || ''),face: (($('input[name="'+k+'"]:checked') || {}).value || ''),photo: (($('input[name="'+k+'"]:checked') || {}).value || ''),remark: $('#f-remark').value.trim(),store: $('#f-store').value.trim(),recipient: $('#f-recipient').value.trim(),phone: $('#f-phone').value.trim()}
     };
   }
 
   function onSubmit(e) {
     e.preventDefault();
-    if (state.submitting) return;
+    if (state.submitting || state.group.status !== 'open') return;
     var order = buildOrder();
     var v = validateOrder(order, state.group, state.items);
     if (!v.ok) { console.log('[GBF] validate fail', v.errors); showErrors(v.errors); return; }
     clearErrors();
-    if (state.group.confirm) { openConfirm(order); return; }
+    // 委託採直接送出，避免確認視窗延誤搶單。
     send(order);
   }
 
@@ -286,6 +288,7 @@
   function closeConfirm() { var d = $('#confirm'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } }
 
   function send(order) {
+    $('#retry-btn').hidden = true;
     state.sentOrder = order; // 結果卡顯示暱稱、帳號用
     state.submitting = true;
     var btn = $('#submit-btn');
@@ -293,7 +296,7 @@
     console.log('[GBF] submit client=%s items=%s', order.clientId, JSON.stringify(order.items));
     svc.submit(order).then(function (res) {
       state.submitting = false;
-      btn.disabled = false; btn.textContent = '♡ 送出登記 ♡';
+      btn.disabled = false; btn.textContent = '♡ 送出委託 ♡';
       if (res.ok) {
         console.log('[GBF] submit ok id=%s req=%s acc=%s result=%s dup=%s', res.orderId, res.requested, res.accepted, res.result, res.duplicate);
         showResult(res);
@@ -303,12 +306,14 @@
       }
       console.warn('[GBF] submit fail reason=%s errors=%s', res.reason, res.errors);
       if (res.reason === 'invalid') { showErrors(res.errors || []); return; }
-      if (res.reason === 'not_open' || res.reason === 'closed') {
-        $('#submit-err').textContent = res.reason === 'not_open' ? '還沒到開放時間喔，請等倒數結束' : '本團已截止';
+      if (res.reason === 'not_open' || res.reason === 'closed' || res.reason === 'full') {
+        $('#submit-err').textContent = res.reason === 'not_open' ? '還沒到開放時間喔，請等倒數結束' : res.reason === 'full' ? '本次名額已滿，未取得委託名額。' : '本次委託已關閉';
+        if(res.reason === 'full') { $('#order-form').hidden=true; $('#result').hidden=false; $('#r-title').textContent='本次名額已滿'; $('#r-list').innerHTML=''; $('#r-lines').innerHTML=''; $('#r-note').textContent='本次未取得委託名額。'; $('#again-btn').hidden=true; }
         loadGroup(); return;
       }
       if (res.reason === 'not_found') { show('notfound'); return; }
-      $('#submit-err').textContent = '目前人多，請再按一次送出（不會重複下單）';
+      $('#submit-err').textContent = '目前人多或連線不穩，請重試原單（不會重複下單）';
+      $('#retry-btn').hidden = false;
       renderLock();
     });
     renderLock();
@@ -318,11 +323,11 @@
     var cls = r.result === RESULT.all ? 'ok' : r.result === RESULT.part ? 'part' : 'none';
     var box = $('#result');
     box.className = 'card result ' + cls;
-    $('#r-title').textContent = r.result === RESULT.all ? '🌷 登記成功！' : r.result === RESULT.part ? '🌷 登記完成（部分正取）' : '登記完成（未錄取）';
+    $('#r-title').textContent = r.result === RESULT.all ? '🧵 委託登記成功（全數正取）' : r.result === RESULT.part ? '🧵 委託登記成功（部分正取）' : '登記完成（未錄取）';
     var o = state.sentOrder || {};
     var rows = [['訂單編號', r.orderId], ['暱稱', o.nickname || ''], ['社群帳號', o.account || ''],
-      ['申請數量', r.requested + ' 個'], ['正取數量', r.accepted + ' 個'],
-      ['未接受數量', (r.requested - r.accepted) + ' 個'], ['狀態', r.result], ['送出時間', fmtTime(r.createdAt)]];
+      ['申請數量', r.requested + ' 隻'], ['正取數量', r.accepted + ' 隻'],
+      ['未接受數量', (r.requested - r.accepted) + ' 隻'], ['狀態', r.result], ['送出時間', fmtTime(r.createdAt)]];
     $('#r-list').innerHTML = rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
     // 訂單明細：依分類分段，小計只算正取
     var secs = resultSections(r.lines, state.items);
@@ -337,7 +342,9 @@
     });
     var hasAmount = r.amount !== '' && r.amount != null;
     if (hasAmount) html += '<tr class="total"><td colspan="4">正取金額合計</td><td>$' + esc(r.amount) + '</td></tr>';
-    $('#r-lines').innerHTML = html;
+    $('#r-lines').innerHTML = '';
+    $('#r-note').textContent = r.result === RESULT.part ? '超出本期名額的部分將另行私噗確認後續工期。' : '將於一週內發送私噗，確認委託內容及報價。';
+    $('#again-btn').hidden = false;
     console.log('[GBF] result card id=%s sections=%s amount=%s', r.orderId, secs.map(function (x) { return x.category + ':' + x.lines.length; }).join(','), hasAmount ? r.amount : '-');
     $('#order-form').hidden = true;
     box.hidden = false;
@@ -347,6 +354,8 @@
 
   function again() {
     state.cart = {};
+    $('#order-form').reset();
+    $('#field-roleOther').hidden = true;
     $('#f-check').checked = false;
     clearErrors();
     renderCart();
@@ -358,6 +367,9 @@
 
   /* ---------- 事件 ---------- */
   function bind() {
+    $('#retry-btn').addEventListener('click',function(){if(!state.submitting && state.sentOrder) send(state.sentOrder);});
+    $('#field-roleOther').hidden = true;
+    $$('input[name=role]').forEach(function(el){el.addEventListener('change',function(){ $('#field-roleOther').hidden = el.value !== '其他'; });});
     $('#cart-list').addEventListener('click', function (e) {
       var b = e.target.closest('[data-step]');
       if (!b) return;
@@ -394,6 +406,7 @@
   }
 
   function init() {
+    if(api.mock){var notice=document.createElement('p');notice.className='note center';notice.textContent='測試模式：資料僅存於此瀏覽器，請勿填真實個資。';document.querySelector('main').prepend(notice);}
     if (!api.mock && !(typeof API_URL !== 'undefined' && API_URL)) { show('nobackend'); return; }
     $('#home-link').href = withMock('./');
     if (!gid) { loadHome(); return; }

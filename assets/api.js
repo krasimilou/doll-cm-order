@@ -22,7 +22,7 @@ var api = (function () {
   };
 
   /* ---------- 假後端 ---------- */
-  var KEY = 'gbf-mock';
+  var KEY = 'itosubi-mock-v1';
   var IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#f6e8e8"/>' +
     '<circle cx="200" cy="190" r="110" fill="#fff"/><text x="200" y="230" font-size="120" text-anchor="middle">🐰</text></svg>');
@@ -35,19 +35,9 @@ var api = (function () {
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function groups(d) {
-    return [
-      { id: 'demo', title: '吉伊卡哇 一番賞（示範）', subtitle: 'ICHIBAN KUJI', icon: '🐹', openAt: new Date(serverNow() - 3600e3), closeAt: null,
-        cap: 3, checkText: '是，我是第一次跟團', checkRequired: false, note: '付款方式於結單後私訊通知\n面交地點：台北車站', visible: true, confirm: params.get('confirm') === '1' },
-      { id: 'soon', title: '受注預購（即將開放）', subtitle: 'PRE-ORDER', icon: '📦', openAt: new Date(d.soonAt), closeAt: null,
-        cap: 0, checkText: '我已閱讀注意事項並同意', checkRequired: true, note: '', visible: true, confirm: false }
-    ];
+    return [{id:'demo',title:'瓦娃委託填單處',subtitle:'',icon:'🧸',openAt:new Date(serverNow()-3600e3),closeAt:null,cap:0,checkText:'我已閱讀並接受上述委託說明',checkRequired:true,note:'製作工期為3月～6月，報價另行私噗通知。',visible:true,confirm:false},{id:'soon',title:'瓦娃委託填單處（倒數測試）',subtitle:'',icon:'🧸',openAt:new Date(d.soonAt),closeAt:null,cap:0,checkText:'我已閱讀並接受上述委託說明',checkRequired:true,note:'',visible:true,confirm:false}];
   }
-  var ITEMS = [
-    { group: 'demo', code: 'A', icon: '🎀', name: 'A賞 大娃娃', quota: 2, price: 350, image: '', maxPerOrder: 0, category: '預購商品' },
-    { group: 'demo', code: 'B', icon: '🍙', name: 'B賞 吊飾', quota: 10, price: 350, image: '', maxPerOrder: 2, category: '現貨商品' },
-    { group: 'demo', code: 'C', icon: '🐰', name: 'C賞 隨機小物', quota: 20, price: null, image: IMG, maxPerOrder: 0, category: '現貨商品' },
-    { group: 'soon', code: 'P', icon: '📦', name: '預購 抱枕', quota: 999, price: 680, image: '', maxPerOrder: 0 }
-  ];
+  var ITEMS = ['demo','soon'].map(function(g){return {group:g,code:'DOLL',icon:'🧸',name:'11cm 瓦娃',quota:6,price:null,image:'',maxPerOrder:0,category:''};});
   function pub(g, d) {
     var items = ITEMS.filter(function (it) { return it.group === g.id; });
     var usage = itemUsage(g.id, items, d.orderRows, d.detailRows);
@@ -93,6 +83,7 @@ var api = (function () {
       }
       var p = pub(g, d);
       if (p.status === 'upcoming') return later({ ok: false, reason: 'not_open', serverNow: serverNow() }, 300);
+      if (p.status === 'full') return later({ok:false,reason:'full'},300);
       if (p.status === 'closed') return later({ ok: false, reason: 'closed', serverNow: serverNow() }, 300);
       var v = validateOrder(order, g, items);
       if (!v.ok) return later({ ok: false, reason: 'invalid', errors: v.errors }, 300);
