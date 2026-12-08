@@ -229,14 +229,7 @@ main{width:100%;max-width:1080px;margin-inline:auto;padding-inline:clamp(12px,3v
 /* V6.3: stitched cards and narrower controls */
 main{max-width:994px;width:92%}
 .card{position:relative;padding:42px 40px}
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 20px;
-  border: 1px dashed #d7c2aa;
-  border-radius: 12px;
-  pointer-events: none;
-}
+.card::before{content:"";position:absolute;inset:20px;border:1px dashed #d7c2aa;border-radius:12px;pointer-events:none}
 .card > h2,.card > .quota-list,.card > .quota-picker,.card > #g-cap,.card > .note,.card > fieldset,.card > .form-lock,.card > .result-summary,.card > .result-note,.card > .result-home,.card > #guide-content,.card > .check,.card > .home-list,.card > .reference-example,.card > .doll-carousel{width:80%;margin-inline:auto}
 .card > .result-home{margin-inline:auto}
 #order-fields .btn{width:100%}
@@ -254,53 +247,9 @@ main{max-width:994px;width:92%}
 .reference-example{margin:24px auto}.reference-example img{display:block;width:min(100%,552px);height:auto;margin:auto}
 @media(max-width:600px){main{width:100%;padding-inline:10px}.card{padding:27px 22px}.card::before{inset:12px}.card > h2,.card > .quota-list,.card > .quota-picker,.card > #g-cap,.card > .note,.card > fieldset,.card > .form-lock,.card > .result-summary,.card > .result-note,.card > .result-home,.card > #guide-content,.card > .check,.card > .home-list,.card > .reference-example,.card > .doll-carousel{width:100%}.doll-carousel .carousel-slide{height:clamp(230px,75vw,400px)}.doll-carousel .carousel-arrow{width:34px;height:34px}.result-counts span{font-size:11px}}
 
-/* 白色卡片內側左右車線 */
-
-.card {
-  position: relative;
-}
-
-.card::before {
-  content: "";
-  display: block !important;
-  position: absolute;
-
-  top: 20px;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-
-  border: none;
-  border-left: 3px dashed #d7c2aa;
-  border-right: 3px dashed #d7c2aa;
-  border-radius: 0;
-
-  pointer-events: none;
-}
-
-/* 手機版車線位置 */
-@media (max-width: 600px) {
-  .card::before {
-    top: 15px;
-    bottom: 15px;
-    left: 12px;
-    right: 12px;
-    border-width: 2px;
-  }
-}
-/* 單獨放寬委託說明區域 */
-#guide-content {
-  width: 95%;
-  max-width: none;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* 標題下方的委託狀態框 */
-.commission-status {
-  width: 85%;
-  max-width: 320px;
-  margin: 20px auto 0;
-  padding: 12px 16px;
-  box-sizing: border-box;
-}
+/* V6.4: final side stitches, wider guide and shared header status */
+.card::before{inset:20px;border:0;border-left:3px dashed #c4a98b;border-right:3px dashed #c4a98b;border-radius:0;pointer-events:none}
+.card > #guide-content{width:95%;max-width:none;margin-inline:auto}
+.card > .commission-status{width:min(85%,320px);max-width:320px;margin:20px auto 0;box-sizing:border-box;padding:12px 16px}
+#home-list .entry-status{display:none}
+@media(max-width:600px){.card::before{top:15px;bottom:15px;left:12px;right:12px;border-width:2px}.card > #guide-content{width:100%}.card > .commission-status{padding:12px;gap:8px}}

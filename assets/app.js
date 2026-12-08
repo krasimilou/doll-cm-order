@@ -81,18 +81,21 @@
   function statusLabel(g) {
     return g.status === 'upcoming' ? '距離開放 ' + countdownParts(Math.max(0, g.openAt - serverNow())).text : (STATUS_TEXT[g.status] || '已截止');
   }
-  function updateHomeClock() {
-  var hs = $('#h-status');
-
-  if (hs && homeGroups.length) {
-    var current =
-      homeGroups.find(g => g.status === 'open') ||
-      homeGroups.find(g => g.status === 'upcoming') ||
-      homeGroups[0];
-
-    hs.textContent = statusLabel(current);
-    hs.dataset.status = current.status;
+  var homeMode = 'loading';
+  function renderHomeStatus() {
+    var el = $('#h-status');
+    if (!el) return;
+    var g = homeGroups.find(function(g){return g.status === 'open';}) || homeGroups.find(function(g){return g.status === 'upcoming';});
+    if (homeMode === 'active' && g) {
+      el.textContent = statusLabel(g);
+      el.dataset.status = g.status;
+    } else {
+      el.textContent = ({full:'已滿額',empty:'暫無委託',error:'載入失敗',loading:'載入中…'})[homeMode] || '暫無委託';
+      el.dataset.status = homeMode;
+    }
   }
+  function updateHomeClock() {
+    renderHomeStatus();
     homeGroups.forEach(function(g) {
       var el = document.getElementById('home-status-' + g.id);
       if (el) el.textContent = statusLabel(g);
@@ -100,16 +103,8 @@
     if (!document.hidden && !homeBusy && Date.now() - homePoll >= (homeGroups.some(function(g){return g.status === 'upcoming' && g.openAt <= serverNow();}) ? 1000 : 15000)) loadHome();
   }
   function setHomeView(mode) {
-  var hs = $('#h-status');
-
-  if (hs) {
-    hs.textContent =
-      mode === 'full' ? '已滿額' :
-      mode === 'empty' ? '暫無委託' :
-      mode === 'error' ? '載入失敗' : '載入中…';
-
-    hs.dataset.status = mode;
-  }
+    homeMode = mode;
+    renderHomeStatus();
     var guide = $('#home-guide');
     var frame = $('#guide-content iframe');
     guide.hidden = mode !== 'active';
@@ -186,7 +181,7 @@
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
     var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託額度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
+    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託進度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
   }
 
   function buildCart() {
@@ -455,8 +450,3 @@
   root.querySelector('.prev').addEventListener('click',function(){go(index-1);});root.querySelector('.next').addEventListener('click',function(){go(index+1);});
   var viewport=root.querySelector('.carousel-viewport');viewport.addEventListener('touchstart',function(e){start=e.changedTouches[0];},{passive:true});viewport.addEventListener('touchend',function(e){if(!start)return;var end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;start=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(index+(dx<0?1:-1));},{passive:true});go(0);
 })();
-
-/* 隱藏首頁填單按鈕內的重複狀態 */
-#home-list .entry-status {
-  display: none;
-}
