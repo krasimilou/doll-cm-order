@@ -229,7 +229,14 @@ main{width:100%;max-width:1080px;margin-inline:auto;padding-inline:clamp(12px,3v
 /* V6.3: stitched cards and narrower controls */
 main{max-width:994px;width:92%}
 .card{position:relative;padding:42px 40px}
-.card::before{content:"";position:absolute;inset:20px;border:1px dashed #d7c2aa;border-radius:12px;pointer-events:none}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border: 1px dashed #d7c2aa;
+  border-radius: 12px;
+  pointer-events: none;
+}
 .card > h2,.card > .quota-list,.card > .quota-picker,.card > #g-cap,.card > .note,.card > fieldset,.card > .form-lock,.card > .result-summary,.card > .result-note,.card > .result-home,.card > #guide-content,.card > .check,.card > .home-list,.card > .reference-example,.card > .doll-carousel{width:80%;margin-inline:auto}
 .card > .result-home{margin-inline:auto}
 #order-fields .btn{width:100%}
