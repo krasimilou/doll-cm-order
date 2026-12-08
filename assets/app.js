@@ -186,6 +186,44 @@
   }
 
   function renderQuota() {
+  var it = state.items[0];
+
+  if (!it) {
+    $('#quota-list').textContent = '尚未設定名額';
+    return;
+  }
+
+  var pct = it.quota > 0
+    ? Math.max(0, Math.min(100, it.remaining / it.quota * 100))
+    : 0;
+
+  var level = 'enough';
+  var status = '名額充足';
+
+  if (pct <= 0) {
+    level = 'empty';
+    status = '已額滿';
+  } else if (pct <= 25) {
+    level = 'low';
+    status = '即將額滿';
+  } else if (pct <= 50) {
+    level = 'medium';
+    status = '名額有限';
+  }
+
+  $('#quota-list').innerHTML =
+    '<div class="quota quota-' + level + '">' +
+      '<div class="quota-main">' +
+        '<div class="quota-top">' +
+          '<span class="quota-name">本期委託額度</span>' +
+          '<span class="quota-status">' + status + '</span>' +
+        '</div>' +
+        '<div class="bar" aria-hidden="true">' +
+          '<span style="width:' + pct + '%"></span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
     var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
