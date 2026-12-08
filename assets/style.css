@@ -290,7 +290,7 @@ main{max-width:994px;width:92%}
 
 .card {
   --wave-height: 26px;
-  --wave-depth: 6px;
+  --wave-depth: 8px;
   --wave-shape: radial-gradient(ellipse var(--wave-depth) calc(var(--wave-height) / 2) at center, #000 98%, transparent 100%);
 
   mask:
