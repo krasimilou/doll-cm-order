@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=6.5">
+  <link rel="stylesheet" href="assets/style.css?v=6.6-fix1">
   <script defer src="assets/config.js"></script>
   <script defer src="shared/rules.js"></script>
   <script defer src="assets/cart.js"></script>
   <script defer src="assets/api.js"></script>
-  <script defer src="assets/app.js?v=6.6"></script>
+  <script defer src="assets/app.js?v=6.6-fix1"></script>
 <style>
   .choices .choice-yes,
   .choices .choice-no {
@@ -48,6 +48,16 @@
   #order-fields #cart-list .stepper {
     flex-shrink: 0;
   }
+
+  /* Remaining quota colors */
+  #quota-list .quota-enough { --quota-color: #9DB9A0; --quota-text: #627E65; }
+  #quota-list .quota-medium { --quota-color: #DCC18A; --quota-text: #927337; }
+  #quota-list .quota-low { --quota-color: #D99C9C; --quota-text: #A45F62; }
+  #quota-list .quota-empty { --quota-color: #B7ADA1; --quota-text: #796F65; }
+  #quota-list .quota-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #quota-list .quota-status { color:var(--quota-text); font-size:14px; font-weight:600; white-space:nowrap; }
+  #quota-list .bar span { background:var(--quota-color); opacity:1; transition:width .6s ease, background-color .6s ease; }
+  #order-fields #cart-list .cart-item { justify-self:start; }
 </style>
 </head>
 <body>
