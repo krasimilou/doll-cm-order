@@ -253,3 +253,11 @@ main{max-width:994px;width:92%}
 .card > .commission-status{width:min(85%,320px);max-width:320px;margin:20px auto 0;box-sizing:border-box;padding:12px 16px}
 #home-list .entry-status{display:none}
 @media(max-width:600px){.card::before{top:15px;bottom:15px;left:12px;right:12px;border-width:2px}.card > #guide-content{width:100%}.card > .commission-status{padding:12px;gap:8px}}
+
+/* V6.5: combined header and quantity-first form */
+.header-quota{width:80%;margin:32px auto 0;text-align:left}
+.header-quota h2{margin:0 0 14px}
+#order-fields .quota-picker{margin:12px 0 14px}
+#order-fields #g-cap{margin:0 0 14px}
+#order-fields #g-note{margin:0 0 24px}
+@media(max-width:600px){.header-quota{width:100%;margin-top:24px}}

@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=6.4">
+  <link rel="stylesheet" href="assets/style.css?v=6.5">
   <script defer src="assets/config.js"></script>
   <script defer src="shared/rules.js"></script>
   <script defer src="assets/cart.js"></script>
   <script defer src="assets/api.js"></script>
-  <script defer src="assets/app.js?v=6.4"></script>
+  <script defer src="assets/app.js?v=6.5"></script>
 </head>
 <body>
   <main>
@@ -27,22 +27,11 @@
         
         <p class="eng">HANDMADE DOLLS</p>
         <div class="commission-status"><span>委託狀態</span><strong id="h-status">載入中…</strong></div>
-        <p style="
-  font-size: 13px;
-  color: #99816a;
-  line-height: 1.9;
-  letter-spacing: 0.5px;
-  text-align: center;
-  margin: 20px auto 0;
-  max-width: 85%;
-">
-  請務必詳閱委託說明，確認能遵守規範並配合製作流程，再前往下一頁查看所需準備的資料。<br>
-  本人保留委託承接與否之權利。
-</p>
+        <p id="home-intro" style="font-size:13px;color:#99816a;line-height:1.9;letter-spacing:.5px;text-align:center;margin:20px auto 0;max-width:85%">請務必詳閱委託說明，確認能遵守規範並配合製作流程，<br>再前往下一頁查看所需準備的資料。<br>本作坊保留委託承接與否之權利。</p>
       </div>
       <div class="card" id="home-guide" hidden>
         <section class="doll-carousel" id="dollCarousel" aria-label="成品展示"><h2>成品展示</h2><div class="carousel-viewport"><div class="carousel-track"><div class="carousel-slide"><img loading="lazy" src="https://images.plurk.com/1Lo3a5KE7RHA5YWp4x7IxD.jpg" alt="作品範例1"></div><div class="carousel-slide"><img loading="lazy" src="https://images.plurk.com/5cYqiOzHMKQnuenmI1fifj.jpg" alt="作品範例2"></div><div class="carousel-slide"><img loading="lazy" src="https://images.plurk.com/56jUjJU8kIOPJnQU779qhf.jpg" alt="作品範例3"></div><div class="carousel-slide"><img loading="lazy" src="https://images.plurk.com/cP3oRi5QZQ9x2gwnl2CZS.jpg" alt="作品範例4"></div><div class="carousel-slide"><img loading="lazy" src="https://images.plurk.com/7yWc6xfmH6TXVVonL4XgkK.jpg" alt="作品範例5"></div></div><button class="carousel-arrow prev" type="button" aria-label="上一張">‹</button><button class="carousel-arrow next" type="button" aria-label="下一張">›</button></div><div class="carousel-info"><div class="carousel-counter"><span class="current">1</span> / <span class="total">5</span></div><div class="carousel-dots"></div></div></section>
-        <div id="guide-content"><iframe title="委託說明" data-src="https://helpless-stingray.super.site/" allowfullscreen></iframe></div>
+        <div id="guide-content"><iframe title="委託說明" data-src="https://educated-circle-3af.notion.site/ebd//3b7561329ebb807db4b9ef7188a344dd" allowfullscreen></iframe></div>
         <section class="reference-example"><h2>委託資料整理範例</h2><img src="assets/images/reference-guide.png" alt="手寫委託資料整理範例：OK 與 NG 對照" loading="lazy"></section>
         <label class="check"><input type="checkbox" id="guide-agree">我已閱讀並接受委託說明</label>
         <div id="home-list" class="home-list"></div>
@@ -63,20 +52,19 @@
         <img class="brand" src="assets/images/logo.png" alt="糸結作坊">
         <p class="eng commission-subtitle">🧸 DOLL COMMISSION</p>
         <div class="commission-status"><span>委託狀態</span><strong id="g-status"></strong></div>
-      </div>
-
-      <div class="card" id="quota-card">
-        <h2>🧵 本次名額</h2>
-        <div id="quota-list" class="quota-list"></div>
-        <div class="field quota-picker"><div id="cart-list" class="cart-list"></div><p class="err" data-err="items_empty"></p><div id="totals" hidden></div></div>
-        <p class="muted small" id="g-cap"></p>
-        <p class="note" id="g-note" hidden></p>
+        <div id="quota-card" class="header-quota">
+          <h2>🧵 本次名額</h2>
+          <div id="quota-list" class="quota-list"></div>
+        </div>
       </div>
 
       <form class="card" id="order-form" novalidate>
         <h2>📝 委託資料</h2>
         <div id="form-lock" class="form-lock" hidden></div>
         <button type="button" class="btn btn-ghost" id="retry-btn" hidden>重試原單／確認結果</button><fieldset id="order-fields">
+          <div class="field quota-picker"><div id="cart-list" class="cart-list"></div><p class="err" data-err="items_empty"></p><div id="totals" hidden></div></div>
+          <p class="muted small" id="g-cap"></p>
+          <p class="note" id="g-note" hidden></p>
           <div class="field">
             <label class="q" for="f-nick">委託人暱稱 <i>*</i></label>
             <input id="f-nick" maxlength="30" autocomplete="nickname" placeholder="請輸入噗浪暱稱">
