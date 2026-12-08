@@ -307,3 +307,20 @@ main{max-width:994px;width:92%}
     background-size: 16px 16px;
   }
 }
+/* 委託問題標題 */
+#order-fields .q {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* 委託選項文字 */
+#order-fields .choices label {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* 問題下方的小字說明 */
+#order-fields .hint {
+  font-size: 14px;
+  line-height: 1.7;
+}
