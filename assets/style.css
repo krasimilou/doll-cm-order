@@ -225,3 +225,24 @@ main{width:100%;max-width:1080px;margin-inline:auto;padding-inline:clamp(12px,3v
 .result-counts #r-accepted { color:#78876d; }
 .result-note { text-align:center; font-size:14px; margin:16px 0 8px; }
 .result-home { display:block; text-align:center; text-decoration:none; margin-top:16px; }
+
+/* V6.3: stitched cards and narrower controls */
+main{max-width:994px;width:92%}
+.card{position:relative;padding:42px 40px}
+.card::before{content:"";position:absolute;inset:20px;border:1px dashed #d7c2aa;border-radius:12px;pointer-events:none}
+.card > h2,.card > .quota-list,.card > .quota-picker,.card > #g-cap,.card > .note,.card > fieldset,.card > .form-lock,.card > .result-summary,.card > .result-note,.card > .result-home,.card > #guide-content,.card > .check,.card > .home-list,.card > .reference-example,.card > .doll-carousel{width:80%;margin-inline:auto}
+.card > .result-home{margin-inline:auto}
+#order-fields .btn{width:100%}
+.doll-carousel{max-width:720px;margin:0 auto 28px}
+.doll-carousel .carousel-viewport{position:relative;overflow:hidden;background:#f8f5f0;border-radius:12px;touch-action:pan-y}
+.doll-carousel .carousel-track{display:flex;width:100%;transition:transform .35s ease}
+.doll-carousel .carousel-slide{flex:0 0 100%;min-width:0;height:520px;display:flex;align-items:center;justify-content:center;padding:12px}
+.doll-carousel .carousel-slide img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.doll-carousel .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:var(--main-dark);font-size:30px;cursor:pointer;display:grid;place-items:center;line-height:1}
+.doll-carousel .prev{left:10px}.doll-carousel .next{right:10px}
+.doll-carousel .carousel-info{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:10px;color:var(--muted);font-size:13px}
+.doll-carousel .carousel-dots{display:flex;gap:7px}
+.doll-carousel .carousel-dot{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:var(--line);cursor:pointer}
+.doll-carousel .carousel-dot.active{background:var(--main-dark)}
+.reference-example{margin:24px auto}.reference-example img{display:block;width:min(100%,552px);height:auto;margin:auto}
+@media(max-width:600px){main{width:100%;padding-inline:10px}.card{padding:27px 22px}.card::before{inset:12px}.card > h2,.card > .quota-list,.card > .quota-picker,.card > #g-cap,.card > .note,.card > fieldset,.card > .form-lock,.card > .result-summary,.card > .result-note,.card > .result-home,.card > #guide-content,.card > .check,.card > .home-list,.card > .reference-example,.card > .doll-carousel{width:100%}.doll-carousel .carousel-slide{height:clamp(230px,75vw,400px)}.doll-carousel .carousel-arrow{width:34px;height:34px}.result-counts span{font-size:11px}}

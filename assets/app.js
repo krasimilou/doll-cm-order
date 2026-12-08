@@ -422,3 +422,15 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* V6.3: independent homepage gallery */
+(function(){
+  var root=document.getElementById('dollCarousel'); if(!root)return;
+  var track=root.querySelector('.carousel-track'), slides=Array.from(root.querySelectorAll('.carousel-slide')), dots=root.querySelector('.carousel-dots'), index=0, start=null;
+  if(!slides.length)return;
+  var buttons=slides.map(function(_,i){var b=document.createElement('button');b.type='button';b.className='carousel-dot';b.setAttribute('aria-label','第 '+(i+1)+' 張');b.addEventListener('click',function(){go(i);});dots.appendChild(b);return b;});
+  function go(i){index=(i+slides.length)%slides.length;track.style.transform='translateX(-'+index*100+'%)';root.querySelector('.current').textContent=index+1;buttons.forEach(function(b,j){b.classList.toggle('active',j===index);b.setAttribute('aria-current',j===index?'true':'false');});}
+  root.querySelector('.total').textContent=slides.length;
+  root.querySelector('.prev').addEventListener('click',function(){go(index-1);});root.querySelector('.next').addEventListener('click',function(){go(index+1);});
+  var viewport=root.querySelector('.carousel-viewport');viewport.addEventListener('touchstart',function(e){start=e.changedTouches[0];},{passive:true});viewport.addEventListener('touchend',function(e){if(!start)return;var end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;start=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(index+(dx<0?1:-1));},{passive:true});go(0);
+})();
