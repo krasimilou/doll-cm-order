@@ -261,3 +261,25 @@ main{max-width:994px;width:92%}
 #order-fields #g-cap{margin:0 0 14px}
 #order-fields #g-note{margin:0 0 24px}
 @media(max-width:600px){.header-quota{width:100%;margin-top:24px}}
+
+/* 成品輪播：白色背景 */
+.doll-carousel .carousel-viewport {
+  background: #ffffff;
+}
+
+/* 左右切換按鈕：淺奶茶色 */
+.doll-carousel .carousel-arrow {
+  background: #f1e8dc;
+  color: #99816a;
+  border: none;
+}
+
+/* 滑鼠移入按鈕時 */
+.doll-carousel .carousel-arrow:hover {
+  background: #e6d8c6;
+}
+
+/* 點擊後不顯示黑色外框 */
+.doll-carousel .carousel-arrow:focus:not(:focus-visible) {
+  outline: none;
+}
