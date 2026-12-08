@@ -82,6 +82,17 @@
     return g.status === 'upcoming' ? '距離開放 ' + countdownParts(Math.max(0, g.openAt - serverNow())).text : (STATUS_TEXT[g.status] || '已截止');
   }
   function updateHomeClock() {
+  var hs = $('#h-status');
+
+  if (hs && homeGroups.length) {
+    var current =
+      homeGroups.find(g => g.status === 'open') ||
+      homeGroups.find(g => g.status === 'upcoming') ||
+      homeGroups[0];
+
+    hs.textContent = statusLabel(current);
+    hs.dataset.status = current.status;
+  }
     homeGroups.forEach(function(g) {
       var el = document.getElementById('home-status-' + g.id);
       if (el) el.textContent = statusLabel(g);
@@ -89,6 +100,16 @@
     if (!document.hidden && !homeBusy && Date.now() - homePoll >= (homeGroups.some(function(g){return g.status === 'upcoming' && g.openAt <= serverNow();}) ? 1000 : 15000)) loadHome();
   }
   function setHomeView(mode) {
+  var hs = $('#h-status');
+
+  if (hs) {
+    hs.textContent =
+      mode === 'full' ? '已滿額' :
+      mode === 'empty' ? '暫無委託' :
+      mode === 'error' ? '載入失敗' : '載入中…';
+
+    hs.dataset.status = mode;
+  }
     var guide = $('#home-guide');
     var frame = $('#guide-content iframe');
     guide.hidden = mode !== 'active';
@@ -434,3 +455,8 @@
   root.querySelector('.prev').addEventListener('click',function(){go(index-1);});root.querySelector('.next').addEventListener('click',function(){go(index+1);});
   var viewport=root.querySelector('.carousel-viewport');viewport.addEventListener('touchstart',function(e){start=e.changedTouches[0];},{passive:true});viewport.addEventListener('touchend',function(e){if(!start)return;var end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;start=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(index+(dx<0?1:-1));},{passive:true});go(0);
 })();
+
+/* 隱藏首頁填單按鈕內的重複狀態 */
+#home-list .entry-status {
+  display: none;
+}
