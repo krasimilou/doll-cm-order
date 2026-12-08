@@ -165,7 +165,6 @@ function validateOrder(order, group, groupItems) {
   if (!str_(extra.store)) errors.push("store");
   if (!str_(extra.recipient)) errors.push("recipient");
   if (!str_(extra.phone)) errors.push("phone");
-  if (!/^[0-9+() .-]{6,30}$/.test(str_(extra.phone))) errors.push("phone");
   if (JSON.stringify(extra).length > 20000) errors.push("extra");
   if (!str_(order.nickname)) errors.push('nickname');
   if (!str_(order.account)) errors.push('account');
