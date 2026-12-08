@@ -155,7 +155,6 @@ function validateOrder(order, group, groupItems) {
   order = order || {};
   var extra = order.extra || {};
   if (order.check !== true) errors.push("check");
-  if (!/^https?:\/\/(?:www\.)?plurk\.com\/[A-Za-z0-9_]+\/?(?:[?#].*)?$/i.test(str_(order.account))) errors.push("account");
   if (!["版權角", "原創角", "夢向OC", "其他"].includes(extra.role)) errors.push("role");
   if (extra.role === "其他" && !str_(extra.roleOther)) errors.push("roleOther");
   if (!/^https?:\/\/[^\s]+$/i.test(str_(extra.setting))) errors.push("setting");
