@@ -298,3 +298,20 @@ main{max-width:994px;width:92%}
     var(--wave-shape) left center / calc(var(--wave-depth) * 2) var(--wave-height) repeat-y,
     var(--wave-shape) right center / calc(var(--wave-depth) * 2) var(--wave-height) repeat-y;
 }
+/* 電腦版背景白色細格紋 */
+@media (min-width: 768px) {
+  body {
+    background-image:
+      linear-gradient(
+        rgba(255, 255, 255, 0.5) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.5) 1px,
+        transparent 1px
+      );
+
+    background-size: 24px 24px;
+  }
+}
