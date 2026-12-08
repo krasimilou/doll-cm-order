@@ -304,7 +304,7 @@ main{max-width:994px;width:92%}
     background-image:
       linear-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
-    background-size: 16px 16px;
+    background-size: 18px 18px;
   }
 }
 /* 委託問題標題 */
