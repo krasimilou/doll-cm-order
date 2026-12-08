@@ -324,3 +324,43 @@ main{max-width:994px;width:92%}
   font-size: 14px;
   line-height: 1.7;
 }
+/* 名額狀況 */
+#quota-list .quota-top {
+  align-items: center;
+}
+
+#quota-list .quota-status {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 名額充足：馬卡龍綠 */
+#quota-list .quota-enough {
+  --quota-color: #9DB9A0;
+}
+
+/* 名額有限：奶油黃 */
+#quota-list .quota-medium {
+  --quota-color: #DCC18A;
+}
+
+/* 即將額滿：玫瑰紅 */
+#quota-list .quota-low {
+  --quota-color: #D99C9C;
+}
+
+/* 已額滿：灰棕色 */
+#quota-list .quota-empty {
+  --quota-color: #B7ADA1;
+}
+
+#quota-list .quota-status {
+  color: var(--quota-color);
+}
+
+#quota-list .bar span {
+  background: var(--quota-color);
+  opacity: 1;
+  transition: width .6s ease, background-color .6s ease;
+}
