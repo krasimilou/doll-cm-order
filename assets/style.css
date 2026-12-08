@@ -364,3 +364,11 @@ main{max-width:994px;width:92%}
   opacity: 1;
   transition: width .6s ease, background-color .6s ease;
 }
+/* 縮短委託隻數選擇框 */
+.qty-row {
+  width: 100%;
+  max-width: 280px;
+  margin-left: 0;
+  margin-right: auto;
+  box-sizing: border-box;
+}
