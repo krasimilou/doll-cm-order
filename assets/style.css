@@ -283,3 +283,18 @@ main{max-width:994px;width:92%}
 .doll-carousel .carousel-arrow:focus:not(:focus-visible) {
   outline: none;
 }
+/* 移除原本的虛線，改為波浪花邊 */
+.card::before {
+  display: none !important;
+}
+
+.card {
+  --wave-height: 26px;
+  --wave-depth: 6px;
+  --wave-shape: radial-gradient(ellipse var(--wave-depth) calc(var(--wave-height) / 2) at center, #000 98%, transparent 100%);
+
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--wave-depth) * 2) 100% no-repeat,
+    var(--wave-shape) left center / calc(var(--wave-depth) * 2) var(--wave-height) repeat-y,
+    var(--wave-shape) right center / calc(var(--wave-depth) * 2) var(--wave-height) repeat-y;
+}
