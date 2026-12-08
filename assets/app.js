@@ -189,7 +189,7 @@
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
     var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-    $('#quota-list').innerHTML = '<div class="quota"><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託進度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
+    $('#quota-list').innerHTML = '<div class="quota"><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託額度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
   }
 
   function buildCart() {
