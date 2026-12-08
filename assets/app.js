@@ -29,7 +29,7 @@
   var svc = api.api;
   var gid = (params.get('g') || '').trim();
 
-  var STATUS_TEXT = { upcoming: '距離開放還有', open: '受付中', full: '已滿額', closed: '已截止' };
+  var STATUS_TEXT = { upcoming: '距離開放', open: '受付中', full: '已滿額', closed: '已截止' };
   var ERR_TEXT = {
     nickname: '請填寫暱稱', account: '請填寫社群帳號', items_empty: '請至少選擇一項商品',
     check: '請勾選這一項', qty: '數量超過每單上限', unknown: '品項已不存在，請重新整理'
@@ -79,7 +79,7 @@
   /* ---------- 首頁 ---------- */
   var homeGroups = [], homeBusy = false, homePoll = 0;
   function statusLabel(g) {
-    return g.status === 'upcoming' ? '距離開放還有 ' + countdownParts(Math.max(0, g.openAt - serverNow())).text : (STATUS_TEXT[g.status] || '已截止');
+    return g.status === 'upcoming' ? '距離開放 ' + countdownParts(Math.max(0, g.openAt - serverNow())).text : (STATUS_TEXT[g.status] || '已截止');
   }
   var homeMode = 'loading';
   function renderHomeStatus() {
@@ -186,48 +186,15 @@
   }
 
   function renderQuota() {
-  var it = state.items[0];
-
-  if (!it) {
-    $('#quota-list').textContent = '尚未設定名額';
-    return;
-  }
-
-  var pct = it.quota > 0
-    ? Math.max(0, Math.min(100, it.remaining / it.quota * 100))
-    : 0;
-
-  var level = 'enough';
-  var status = '名額充足';
-
-  if (pct <= 0) {
-    level = 'empty';
-    status = '已額滿';
-  } else if (pct <= 25) {
-    level = 'low';
-    status = '即將額滿';
-  } else if (pct <= 50) {
-    level = 'medium';
-    status = '名額有限';
-  }
-
-  $('#quota-list').innerHTML =
-    '<div class="quota quota-' + level + '">' +
-      '<div class="quota-main">' +
-        '<div class="quota-top">' +
-          '<span class="quota-name">本期委託額度</span>' +
-          '<span class="quota-status">' + status + '</span>' +
-        '</div>' +
-        '<div class="bar" aria-hidden="true">' +
-          '<span style="width:' + pct + '%"></span>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-}
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
-    var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-    $('#quota-list').innerHTML = '<div class="quota"><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託額度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
+    var total = Number(it.quota) || 0;
+    var remaining = Number(it.remaining);
+    if (!Number.isFinite(remaining)) remaining = total - (Number(it.taken) || 0);
+    var pct = total > 0 ? Math.max(0, Math.min(100, remaining / total * 100)) : 0;
+    var level = pct === 0 ? 'empty' : pct <= 25 ? 'low' : pct <= 50 ? 'medium' : 'enough';
+    var status = {empty:'已額滿',low:'即將額滿',medium:'名額有限',enough:'名額充足'}[level];
+    $('#quota-list').innerHTML = '<div class="quota quota-' + level + '"><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託額度</span><span class="quota-status">' + status + '</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
   }
 
   function buildCart() {
@@ -267,7 +234,7 @@
     $$('#cart-list button').forEach(function(b){if(!open || state.submitting || !$('#result').hidden) b.disabled=true;});
     var lock = $('#form-lock');
     lock.hidden = open;
-    lock.textContent = s === 'upcoming' ? '⏳ 倒數結束後就可以填寫，不需F5重整' : s === 'full' ? '本次委託名額已滿，感謝支持！' : '本次委託已關閉';
+    lock.textContent = s === 'upcoming' ? '還沒開放，倒數結束後就可以填寫 ⏳' : s === 'full' ? '本次委託名額已滿，感謝支持！' : '本次委託已關閉';
   }
 
   /* 每秒：倒數、到點重抓、開放期間定時更新名額 */
