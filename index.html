@@ -14,7 +14,7 @@
   <script defer src="shared/rules.js"></script>
   <script defer src="assets/cart.js"></script>
   <script defer src="assets/api.js"></script>
-  <script defer src="assets/app.js?v=6.5"></script>
+  <script defer src="assets/app.js?v=6.6"></script>
 </head>
 <body>
   <main>
@@ -99,7 +99,8 @@
         <p id="r-note" class="result-note"></p>
         <p id="r-extra" class="muted small center" hidden>未正取的部分不保留名額，請留意下次開放公告。</p>
         <p id="r-save" class="muted small center" hidden>請截圖保存此畫面。</p>
-        <a class="btn btn-ghost result-home" id="result-home" href="./" style="display:none !important;">返回首頁</a>
+        <p id="r-full" class="muted small center" hidden>本次委託名額已滿，請留意下次開放公告。</p>
+        <a id="result-home" href="./" hidden style="width:80%;max-width:320px;margin:24px auto 0;padding:12px 16px;background:#f1e8dc;color:#8c735b;border-radius:12px;text-align:center;text-decoration:none;font-size:14px;font-weight:500;box-sizing:border-box;display:block;">再次填單</a>
       </div>
     </section>
 
@@ -118,7 +119,7 @@
   <dialog id="confirm" class="confirm" aria-labelledby="confirm-title">
     <h2 id="confirm-title">請確認訂單內容</h2>
     <div id="confirm-body"></div>
-    <p class="muted small">名額依有效表單受理順序判定，名額不足時可能僅取得部分委託名額；未正取的部分不保留名額。</p>
+    <p class="muted small">依有效表單受理順序判定，名額不足時可能僅取得部分委託名額；未正取的部分不保留名額。</p>
     <button type="button" class="btn" id="confirm-ok">確認送出</button>
     <button type="button" class="btn btn-ghost" id="confirm-back">返回修改</button>
   </dialog>

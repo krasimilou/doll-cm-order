@@ -141,10 +141,12 @@
   /* ---------- 團頁 ---------- */
   function loadGroup() {
     state.refreshing = true;
+    var resultAtStart = state.resultAll && !$('#result').hidden;
     var t0 = Date.now();
     return svc.group(gid).then(function (res) {
       state.refreshing = false;
       if (!res.ok) {
+        if (!$('#result').hidden) { $('#result-home').hidden = true; return; }
         if (res.reason === 'not_found') { show('notfound'); return; }
         console.warn('[GBF] group load fail', res);
         if (!state.group) { $('#loading').textContent = '載入失敗，請重新整理'; }
@@ -154,6 +156,7 @@
       state.group = res.group;
       var wasOut = {}; (state.items || []).forEach(function (i) { wasOut[i.code] = i.remaining <= 0; });
       state.items = res.items;
+      if (resultAtStart) updateResultAvailability(res);
       if (state.items.length !== 1) { show('loading'); $('#loading').textContent = '委託品項設定異常，請聯絡糸結作坊。'; state.group = null; return; }
       res.items.forEach(function (i) { var o = i.remaining <= 0; if (wasOut[i.code] !== undefined && wasOut[i.code] !== o) console.log('[GBF] item %s soldout=%s remaining=%s', i.code, o, i.remaining); });
       state.lastPoll = Date.now();
@@ -161,13 +164,18 @@
         res.items.map(function (i) { return i.code + ':' + i.taken + '/' + i.quota; }).join(','));
       render();
       show('group');
+    }).catch(function(e) {
+      state.refreshing = false;
+      if (!$('#result').hidden) $('#result-home').hidden = true;
+      else if (!state.group) $('#loading').textContent = '載入失敗，請重新整理';
+      console.warn('[GBF] group refresh failed', e);
     });
   }
 
   function render() {
     var g = state.group;
     document.title = g.title + '｜瓦娃委託';
-    $('#g-cap').textContent = '每人可以填寫複數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 正取委託將依實際製作情況安排於當期或下一工期；未正取者不保留名額。';
+    $('#g-cap').textContent = '不限制每人委託隻數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 正取委託將依實際製作情況安排於當期或下一工期；未正取者不保留名額。';
     $('#g-note').textContent = g.note || '';
     $('#g-note').hidden = !g.note;
     renderQuota();
@@ -181,7 +189,7 @@
     var it = state.items[0];
     if (!it) { $('#quota-list').textContent = '尚未設定名額'; return; }
     var pct = it.quota > 0 ? Math.min(100, Math.round(it.taken / it.quota * 100)) : 0;
-    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託額度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
+    $('#quota-list').innerHTML = '<div class="quota"><span class="thumb-emoji">🧸</span><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託進度</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
   }
 
   function buildCart() {
@@ -345,6 +353,17 @@
     renderLock();
   }
 
+  // Only a fresh server response may enable another submission.
+  function updateResultAvailability(res) {
+    if ($('#result').hidden || !state.resultAll) return;
+    var items = res && res.items;
+    var valid = res && res.ok && res.group && Array.isArray(items) && items.length === 1;
+    var remaining = valid ? Number(items[0].remaining) : NaN;
+    var full = valid && (res.group.status === 'full' || (Number.isFinite(remaining) && remaining <= 0));
+    $('#result-home').hidden = !(valid && res.group.status === 'open' && remaining > 0);
+    $('#r-full').hidden = !full;
+  }
+
   function showResult(r) {
     var cls = r.result === RESULT.all ? 'ok' : r.result === RESULT.part ? 'part' : 'none';
     var box = $('#result');
@@ -369,6 +388,9 @@
     $('#r-extra').hidden = cls !== 'part';
     $('#r-save').hidden = cls === 'none';
     $('#result-home').href = withMock('./');
+    $('#result-home').hidden = true;
+    $('#r-full').hidden = true;
+    state.resultAll = cls === 'ok' && requested > 0 && accepted === requested;
     $('#order-form').hidden = true;
     $('#quota-card').hidden = true;
     box.hidden = false;
