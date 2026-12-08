@@ -167,7 +167,7 @@
   function render() {
     var g = state.group;
     document.title = g.title + '｜瓦娃委託';
-    $('#g-cap').textContent = '不限制每人委託隻數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 正取委託將依實際製作情況安排於當期或下一工期；未正取者不保留名額。';
+    $('#g-cap').textContent = '每人可以填寫複數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 正取委託將依實際製作情況安排於當期或下一工期；未正取者不保留名額。';
     $('#g-note').textContent = g.note || '';
     $('#g-note').hidden = !g.note;
     renderQuota();
