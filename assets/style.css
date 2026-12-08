@@ -253,3 +253,58 @@ main{max-width:994px;width:92%}
 .doll-carousel .carousel-dot.active{background:var(--main-dark)}
 .reference-example{margin:24px auto}.reference-example img{display:block;width:min(100%,552px);height:auto;margin:auto}
 @media(max-width:600px){main{width:100%;padding-inline:10px}.card{padding:27px 22px}.card::before{inset:12px}.card > h2,.card > .quota-list,.card > .quota-picker,.card > #g-cap,.card > .note,.card > fieldset,.card > .form-lock,.card > .result-summary,.card > .result-note,.card > .result-home,.card > #guide-content,.card > .check,.card > .home-list,.card > .reference-example,.card > .doll-carousel{width:100%}.doll-carousel .carousel-slide{height:clamp(230px,75vw,400px)}.doll-carousel .carousel-arrow{width:34px;height:34px}.result-counts span{font-size:11px}}
+
+/* ========================================
+   移除原本卡片內的車線
+======================================== */
+
+.card::before {
+  display: none !important;
+}
+
+
+/* ========================================
+   網頁左右兩側的連續車線
+======================================== */
+
+body {
+  position: relative;
+  min-height: 100vh;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    #c4a98b 0px,
+    #c4a98b 10px,
+    transparent 10px,
+    transparent 17px
+  );
+
+  pointer-events: none;
+}
+
+/* 左側車線 */
+body::before {
+  left: max(8px, calc(50% - 517px));
+}
+
+/* 右側車線 */
+body::after {
+  right: max(8px, calc(50% - 517px));
+}
+
+/* 手機版隱藏車線，避免與表單重疊 */
+@media (max-width: 1050px) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
