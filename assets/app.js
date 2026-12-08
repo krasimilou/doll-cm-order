@@ -29,7 +29,7 @@
   var svc = api.api;
   var gid = (params.get('g') || '').trim();
 
-  var STATUS_TEXT = { upcoming: '即將開放', open: '開放中', full: '已額滿', closed: '已截止' };
+  var STATUS_TEXT = { upcoming: '距離開放', open: '受付中', full: '已滿額', closed: '已截止' };
   var ERR_TEXT = {
     nickname: '請填寫暱稱', account: '請填寫社群帳號', items_empty: '請至少選擇一項商品',
     check: '請勾選這一項', qty: '數量超過每單上限', unknown: '品項已不存在，請重新整理'
@@ -77,20 +77,49 @@
   }
 
   /* ---------- 首頁 ---------- */
-  function loadHome() {
-    svc.list().then(function (res) {
-      if (!res.ok) { console.warn('[GBF] list fail', res); $('#home-empty').hidden = false; show('home'); return; }
-      var groups = res.groups || [];
-      $('#home-list').innerHTML = groups.map(function (g) {
-        var when = g.status === 'upcoming' ? fmtShort(g.openAt) + ' 開放' : (g.closeAt ? fmtShort(g.closeAt) + ' 截止' : '');
-        return '<a class="home-item" href="' + esc(withMock('?g=' + encodeURIComponent(g.id))) + '" data-g="' + esc(g.id) + '">' +
-          '<span class="hero-icon">' + esc('🧸') + '</span><span><b>' + esc("前往填寫表單") + '</b>' +
-          '<span class="badge">' + esc(STATUS_TEXT[g.status] || '') + '</span> <span class="muted small">' + esc(when) + '</span></span></a>';
-      }).join('');
-      $('#home-empty').hidden = groups.length > 0;
-      console.log('[GBF] home groups=%s', groups.map(function (g) { return g.id + ':' + g.status; }).join(','));
-      show('home');
+  var homeGroups = [], homeBusy = false, homePoll = 0;
+  function statusLabel(g) {
+    return g.status === 'upcoming' ? '距離開放 ' + countdownParts(Math.max(0, g.openAt - serverNow())).text : (STATUS_TEXT[g.status] || '已截止');
+  }
+  function updateHomeClock() {
+    homeGroups.forEach(function(g) {
+      var el = document.getElementById('home-status-' + g.id);
+      if (el) el.textContent = statusLabel(g);
     });
+    if (!document.hidden && !homeBusy && Date.now() - homePoll >= (homeGroups.some(function(g){return g.status === 'upcoming' && g.openAt <= serverNow();}) ? 1000 : 15000)) loadHome();
+  }
+  function setHomeView(mode) {
+    var guide = $('#home-guide');
+    var frame = $('#guide-content iframe');
+    guide.hidden = mode !== 'active';
+    $('#home-full').hidden = mode !== 'full';
+    $('#home-empty').hidden = mode !== 'empty';
+    $('#home-error').hidden = mode !== 'error';
+    if (mode === 'active') {
+      if (!frame.hasAttribute('src')) frame.setAttribute('src', frame.dataset.src);
+    } else {
+      frame.removeAttribute('src');
+      $('#guide-agree').checked = false;
+    }
+    show('home');
+  }
+  function loadHome() {
+    if (homeBusy) return;
+    homeBusy = true;
+    var t0 = Date.now();
+    svc.list().then(function (res) {
+      if (!res.ok) { homeGroups = []; setHomeView('error'); return; }
+      if (Number.isFinite(res.serverNow)) state.offset = res.serverNow - Math.round((t0 + Date.now()) / 2);
+      homeGroups = res.groups || [];
+      $('#home-list').innerHTML = homeGroups.map(function (g) {
+        var enabled = g.status === 'upcoming' || g.status === 'open';
+        var start = enabled ? '<a class="home-item commission-entry" href="' + esc(withMock('?g=' + encodeURIComponent(g.id))) + '" data-g="' + esc(g.id) + '">' : '<div class="home-item commission-entry unavailable" aria-disabled="true">';
+        return start + '<span class="entry-copy"><b>' + (enabled ? '前往填寫表單' : '本期委託已滿額') + '</b><span class="entry-status" id="home-status-' + esc(g.id) + '" data-status="' + esc(g.status) + '">' + esc(statusLabel(g)) + '</span></span><span aria-hidden="true">' + (enabled ? '→' : '🔒') + '</span>' + (enabled ? '</a>' : '</div>');
+      }).join('');
+      var active = homeGroups.some(function(g) { return g.status === 'upcoming' || g.status === 'open'; });
+      var full = homeGroups.length > 0 && homeGroups.every(function(g) { return g.status === 'full'; });
+      setHomeView(active ? 'active' : full ? 'full' : 'empty');
+    }).catch(function(e){ console.warn('[GBF] home refresh failed', e); homeGroups = []; setHomeView('error'); }).finally(function(){homeBusy=false;homePoll=Date.now();});
   }
 
   /* ---------- 團頁 ---------- */
@@ -122,12 +151,7 @@
   function render() {
     var g = state.group;
     document.title = g.title + '｜瓦娃委託';
-    $('#g-icon').textContent = '🧸';
-    $('#g-title').textContent = '瓦娃委託填單處';
-    $('#g-subtitle').textContent = g.subtitle || '';
-    $('#g-subtitle').hidden = !g.subtitle;
-    $('#g-badge').textContent = STATUS_TEXT[g.status] || '';
-    $('#g-cap').textContent = '不限制每人委託隻數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 若當期委託總數超出製作上限，超出部分將依排單順序延至下一工期。';
+    $('#g-cap').textContent = '不限制每人委託隻數，設定資料必須清楚。\n合併填單不代表安排於同一工期製作。 正取委託將依實際製作情況安排於當期或下一工期；未正取者不保留名額。';
     $('#g-note').textContent = g.note || '';
     $('#g-note').hidden = !g.note;
     renderQuota();
@@ -188,29 +212,23 @@
   function tick() {
     var g = state.group;
     if (!g) return;
-    var big = $('#g-big'), sub = $('#g-sub');
-    big.classList.toggle('open', g.status === 'open');
+    var statusEl = $('#g-status');
+    statusEl.textContent = statusLabel(g);
+    statusEl.dataset.status = g.status;
     if (g.status === 'upcoming') {
       var left = g.openAt - serverNow();
-      big.textContent = countdownParts(left).text;
-      sub.textContent = '距離開放還有（' + fmtShort(g.openAt) + ' 開放，台灣時間）';
       if (left <= 0 && !state.refreshing && Date.now() >= state.retryAt) {
         console.log('[GBF] countdown reached 0, confirming with server');
         state.retryAt = Date.now() + 1000; // 伺服器仍說未開放時，1 秒後再問（搶單時每秒都重要）
         loadGroup();
       }
     } else if (g.status === 'open' || g.status === 'full') {
-      big.textContent = g.status === 'full' ? 'FULL' : 'OPEN';
-      sub.textContent = g.status === 'full' ? '本次委託名額已滿' : g.closeAt ? fmtShort(g.closeAt) + ' 截止（台灣時間）' : '登記開放中';
       if (g.closeAt && serverNow() > g.closeAt && !state.refreshing && Date.now() >= state.retryAt) {
         state.retryAt = Date.now() + 3000;
         loadGroup();
       } else if (!document.hidden && !state.refreshing && !state.submitting && Date.now() - state.lastPoll >= 15000) {
         loadGroup();
       }
-    } else {
-      big.textContent = 'CLOSED';
-      sub.textContent = '本團已截止';
     }
   }
 
@@ -285,7 +303,7 @@
     console.log('[GBF] submit client=%s items=%s', order.clientId, JSON.stringify(order.items));
     svc.submit(order).then(function (res) {
       state.submitting = false;
-      btn.disabled = false; btn.textContent = '提交後一週內會發送私噗，感謝委託！';
+      btn.disabled = false; btn.textContent = '正取者將於一週內收到私噗，感謝委託！';
       if (res.ok) {
         console.log('[GBF] submit ok id=%s req=%s acc=%s result=%s dup=%s', res.orderId, res.requested, res.accepted, res.result, res.duplicate);
         showResult(res);
@@ -297,7 +315,10 @@
       if (res.reason === 'invalid') { showErrors(res.errors || []); return; }
       if (res.reason === 'not_open' || res.reason === 'closed' || res.reason === 'full') {
         $('#submit-err').textContent = res.reason === 'not_open' ? '還沒到開放時間喔，請等倒數結束' : res.reason === 'full' ? '本次名額已滿，未取得委託名額。' : '本次委託已關閉';
-        if(res.reason === 'full') { $('#order-form').hidden=true; $('#result').hidden=false; $('#r-title').textContent='本次名額已滿'; $('#r-list').innerHTML=''; $('#r-lines').innerHTML=''; $('#r-note').textContent='您的表單送達時，本期製作名額已全數額滿。感謝您的喜愛！'; $('#again-btn').hidden=true; }
+        if (res.reason === 'full') {
+          showResult({ result: RESULT.none, requested: order.items.reduce(function(n, item) { return n + Number(item.qty || 0); }, 0), accepted: 0 });
+          clearClientId(localStorage, gid);
+        }
         loadGroup(); return;
       }
       if (res.reason === 'not_found') { show('notfound'); return; }
@@ -312,48 +333,32 @@
     var cls = r.result === RESULT.all ? 'ok' : r.result === RESULT.part ? 'part' : 'none';
     var box = $('#result');
     box.className = 'card result ' + cls;
-    $('#r-title').textContent = r.result === RESULT.all ? '🧵 委託登記成功（全數取得本期名額）' : r.result === RESULT.part ? '🧵 委託登記成功（部分取得本期名額）' : '本期委託名額已滿';
+    var icons = {
+      ok: '<circle cx="40" cy="40" r="30" fill="#F0F3EB" stroke="#8B9B7A" stroke-width="2.5"/><path d="M25 40 L35 50 L55 29" stroke="#8B9B7A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+      part: '<path d="M35 12 Q40 4 45 12 L70 58 Q75 68 64 68 H16 Q5 68 10 58 Z" fill="#F8F0E2" stroke="#C1A071" stroke-width="2.5"/><path d="M40 28 V43" stroke="#C1A071" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="54" r="2" fill="#C1A071"/>',
+      none: '<circle cx="40" cy="38" r="29" fill="#F5F0EB" stroke="#AA9786" stroke-width="2.5"/><circle cx="29" cy="33" r="2.5" fill="#AA9786"/><circle cx="51" cy="33" r="2.5" fill="#AA9786"/><path d="M34 48 Q40 42 46 48" fill="none" stroke="#AA9786" stroke-width="2.5" stroke-linecap="round"/><path d="M55 37 Q47 48 51 52 Q55 56 59 52 Q63 48 55 37" fill="#B8CCD2"/>'
+    };
+    $('#r-icon').innerHTML = '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' + icons[cls] + '</svg>';
+    $('#r-title').textContent = cls === 'ok' ? '全數正取' : cls === 'part' ? '部分正取' : '未取得名額';
     var o = state.sentOrder || {};
-    var rows = [['訂單編號', r.orderId], ['暱稱', o.nickname || ''], ['社群帳號', o.account || ''],
-      ['申請數量', r.requested + ' 隻'], ['本期取得名額', r.accepted + ' 隻'],
-      ['超出本期名額', (r.requested - r.accepted) + ' 隻'], ['狀態', r.result === RESULT.all ? '全數取得本期名額' : r.result === RESULT.part ? '部分取得本期名額' : '本期委託名額已滿'], ['送出時間', fmtTime(r.createdAt)]];
-    $('#r-list').innerHTML = rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
-    // 訂單明細：依分類分段，小計只算正取
-    var secs = resultSections(r.lines, state.items);
-    var titled = secs.some(function (x) { return x.category; });
-    var html = '<tr><th>品項</th><th>單價</th><th>申請</th><th>正取</th><th>小計</th></tr>';
-    secs.forEach(function (sec) {
-      if (titled) html += '<tr class="sec-row"><td colspan="5">【' + esc(sec.category || '其他') + '】</td></tr>';
-      html += sec.lines.map(function (l) {
-        return '<tr' + (l.accepted < l.requested ? ' class="short"' : '') + '><td>' + esc(l.name) + '</td><td>' + money(l.price) + '</td><td>' +
-          l.requested + '</td><td>' + l.accepted + '</td><td>' + money(l.subtotal) + '</td></tr>';
-      }).join('');
-    });
-    var hasAmount = r.amount !== '' && r.amount != null;
-    if (hasAmount) html += '<tr class="total"><td colspan="4">正取金額合計</td><td>$' + esc(r.amount) + '</td></tr>';
-    $('#r-lines').innerHTML = '';
-    $('#r-note').textContent = r.result === RESULT.part ? '超出本期名額的部分將另行私噗確認後續工期。' : r.result === RESULT.all ? '將於一週內發送私噗，確認委託內容及報價。' : '您的表單送達時，本期製作名額已全數額滿。感謝您的喜愛！';
-    $('#again-btn').hidden = r.result !== RESULT.all;
-    console.log('[GBF] result card id=%s sections=%s amount=%s', r.orderId, secs.map(function (x) { return x.category + ':' + x.lines.length; }).join(','), hasAmount ? r.amount : '-');
+    var rows = [];
+    if (r.orderId) rows.push(['委託編號', r.orderId]);
+    rows.push(['委託人', o.nickname || '']);
+    $('#r-list').innerHTML = rows.map(function(x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
+    var requested = Number(r.requested), accepted = Number(r.accepted);
+    $('#r-requested').textContent = requested + ' 隻';
+    $('#r-accepted').textContent = accepted + ' 隻';
+    $('#r-rejected').textContent = Math.max(0, requested - accepted) + ' 隻';
+    $('#r-note').textContent = cls === 'none' ? '很遺憾，本次未取得委託名額，請留意下次開放公告。' : '將於一週內發送私噗，確認報價及製作工期。';
+    $('#r-extra').hidden = cls !== 'part';
+    $('#r-save').hidden = cls === 'none';
+    $('#result-home').href = withMock('./');
     $('#order-form').hidden = true;
+    $('#quota-card').hidden = true;
     box.hidden = false;
     renderLock();
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     box.focus({ preventScroll: true });
-  }
-
-  function again() {
-    state.cart = {};
-    $('#order-form').reset();
-    $('#field-roleOther').hidden = true;
-    $('#f-check').checked = true;
-    clearErrors();
-    renderCart();
-    $('#result').hidden = true;
-    renderLock();
-    $('#order-form').hidden = false;
-    $('#order-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    console.log('[GBF] new order (client id reset)');
   }
 
   /* ---------- 事件 ---------- */
@@ -374,7 +379,6 @@
     $('#f-account').addEventListener('input', function () { $('[data-err="account"]').textContent = ''; });
     $('#f-check').addEventListener('change', function () { $('[data-err="check"]').textContent = ''; });
     $('#order-form').addEventListener('submit', onSubmit);
-    $('#again-btn').addEventListener('click', again);
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-zoom]');
       if (!t) return;
@@ -402,6 +406,8 @@
     $('#home-link').href = withMock('./');
     if (!gid || sessionStorage.getItem('itosubi-guide:'+gid) !== 'yes') {
       loadHome();
+      setInterval(updateHomeClock, 1000);
+      document.addEventListener('visibilitychange', function(){ if (!document.hidden) loadHome(); });
       $('#home-list').addEventListener('click', function(e) {
         var a=e.target.closest('[data-g]'); if(!a)return;
         if (!$('#guide-agree').checked) { e.preventDefault(); alert('請先閱讀並勾選同意委託說明。'); return; }

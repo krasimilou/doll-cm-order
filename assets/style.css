@@ -190,3 +190,38 @@ main{width:100%;max-width:1080px;margin-inline:auto;padding-inline:clamp(12px,3v
 .choices:not(.hair-choices) label{min-height:36px;padding:5px 12px;gap:7px;border-radius:9px;line-height:1.4}
 .choices input[type=radio]{min-height:0;padding:0;margin:0;width:16px;height:16px;flex:none}
 .choices:not(.hair-choices) label:has(input:checked){background:var(--soft);border-color:var(--main-dark)}
+
+/* V6 brand and status */
+.commission-subtitle{margin:0;letter-spacing:3px}
+.commission-status{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#f8f4ee;border-radius:14px;padding:14px 18px;margin:20px auto 0;max-width:640px;font-size:14px;color:var(--muted)}
+.commission-status strong{font-size:16px;text-align:right;font-variant-numeric:tabular-nums;color:var(--main-dark)}
+[data-status="open"]{color:#748466!important}
+.commission-entry{justify-content:space-between;gap:12px}
+.entry-copy{min-width:0;display:grid;gap:4px}
+.entry-status{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.commission-entry.unavailable{opacity:.65;cursor:not-allowed}
+@media(max-width:480px){.commission-status{padding:12px;gap:8px}.commission-status>span{flex-shrink:0}.commission-status strong{font-size:14px}.commission-subtitle{letter-spacing:2px}}
+
+/* V7: compact closed-season homepage */
+.home-message{padding:clamp(28px,5vw,52px) 20px;text-align:center}
+.home-message h2{margin:12px 0;color:var(--main-dark)}
+.home-message p{margin:8px 0}
+
+/* V6.2: compact personal result */
+.result.ok, .result.part, .result.none { background: #fff; }
+.result-icon { width: 76px; height: 76px; margin: 0 auto 8px; }
+.result-icon svg { display:block; width:100%; height:100%; }
+.result h2 { text-align:center; margin:0; font-size:24px; }
+.result.ok h2 { color:#78876d; }
+.result.part h2 { color:#a58355; }
+.result.none h2 { color:#998574; }
+.result > .center { margin: 6px 0 14px; }
+.result-summary { background:#f8f5f0; border-radius:14px; padding:14px; margin:16px 0; }
+.result-summary .r-list { grid-template-columns: auto minmax(0,1fr); font-size:14px; }
+.result-summary .r-list dd { text-align:right; }
+.result-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; border-top:1px solid var(--line); padding-top:12px; text-align:center; }
+.result-counts span { display:block; color:var(--muted); font-size:12px; }
+.result-counts strong { display:block; font-size:21px; color:#a28c76; }
+.result-counts #r-accepted { color:#78876d; }
+.result-note { text-align:center; font-size:14px; margin:16px 0 8px; }
+.result-home { display:block; text-align:center; text-decoration:none; margin-top:16px; }
