@@ -89,7 +89,7 @@ var api = (function () {
       if (!v.ok) return later({ ok: false, reason: 'invalid', errors: v.errors }, 300);
       var alloc = allocate(order, g, items, d.orderRows, d.detailRows);
       var now = new Date(serverNow());
-      var id = makeOrderId(g.id, now, Math.random().toString(36).slice(2, 6).padEnd(4, '0'));
+      var id = makeOrderId(g.id, d.orderRows);
       var rows = orderToRows(order, g, items, alloc, { orderId: id, createdAt: now.getTime() });
       d.orderRows.push(rows.orderRow);
       rows.detailRows.forEach(function (r) { d.detailRows.push(r); });
