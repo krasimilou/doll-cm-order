@@ -406,3 +406,14 @@ main{max-width:994px;width:92%}
   margin-top: -40px;
   border: 0;
 }
+/* 隱藏 Notion 頂部工具列 */
+#guide-content {
+  position: relative;
+  overflow: hidden;
+}
+
+#guide-content iframe {
+  display: block;
+  margin-top: -75px !important;
+  height: 675px !important;
+}
