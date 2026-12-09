@@ -392,7 +392,7 @@
     $('#r-note').textContent = cls === 'none' ? '很遺憾，本次未取得委託名額，請留意下次開放公告。' : '將於一週內發送私噗，確認報價及製作工期。';
     $('#r-extra').hidden = cls !== 'part';
     $('#r-save').hidden = cls === 'none';
-    $('#result-home').href = withMock('./');
+    $('#result-home').href = withMock('?g=' + encodeURIComponent(gid));
     $('#result-home').hidden = true;
     $('#r-full').hidden = true;
     state.resultAll = cls === 'ok' && requested > 0 && accepted === requested;
