@@ -393,3 +393,16 @@ main{max-width:994px;width:92%}
 .doll-carousel .carousel-slide img {
   border-radius: 16px;
 }
+/* 裁切 Notion 嵌入頁面頂部 */
+#guide-content {
+  position: relative;
+  overflow: hidden;
+}
+
+#guide-content iframe {
+  display: block;
+  width: 100%;
+  height: 640px;
+  margin-top: -40px;
+  border: 0;
+}
