@@ -412,8 +412,15 @@ main{max-width:994px;width:92%}
   overflow: hidden;
 }
 
+/* Notion 頂部及底部裁切 */
+#guide-content {
+  position: relative;
+  overflow: hidden;
+}
+
 #guide-content iframe {
   display: block;
-  margin-top: -85px !important;
-  height: 675px !important;
+  margin-top: -80px !important;
+  margin-bottom: -150px !important;
+  height: 685px !important;
 }
