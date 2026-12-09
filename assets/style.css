@@ -424,8 +424,7 @@ main{max-width:994px;width:92%}
   height: 800px !important;
 }
 /* =================================
-   送出委託按鈕・輕微呼吸縮放
-   不使用 transform，避免影響原本手指/提示定位
+   送出委託按鈕
 ================================= */
 
 #order-fields #submit-btn {
@@ -434,51 +433,44 @@ main{max-width:994px;width:92%}
   width: fit-content !important;
   min-width: 0 !important;
   max-width: 100%;
-  min-height: 0;
 
   margin: 24px auto 8px;
-
-  /* 基準尺寸 */
   padding: 12px 26px !important;
 
   background: #f1e8dc !important;
   color: #8c735b !important;
 
-  border: none;
+  border: 0;
   border-radius: 14px;
 
+  font: inherit;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 1px;
 
-  transition:
-    background 0.2s ease,
-    padding 0.3s ease;
+  cursor: pointer;
+
+  transform-origin: center center;
 }
 
 
 /* =================================
-   用 padding 做輕微放大效果
-   不碰 transform
+   可送出時：輕微呼吸縮放
 ================================= */
 
 #order-fields #submit-btn:not(:disabled) {
   animation: submit-pulse 2.4s ease-in-out infinite;
 }
 
-
 @keyframes submit-pulse {
-
   0%,
   60%,
   100% {
-    padding:
-      12px 26px !important;
+    transform: scale(1);
   }
 
   30% {
-    padding:
-      13px 28px !important;
+    transform: scale(1.045);
   }
 }
 
@@ -494,11 +486,21 @@ main{max-width:994px;width:92%}
 
 
 /* =================================
-   禁止填單時停止動畫
+   按下
+================================= */
+
+#order-fields #submit-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+
+/* =================================
+   禁止送出
 ================================= */
 
 #order-fields #submit-btn:disabled {
   animation: none !important;
+  transform: none !important;
 
   opacity: 0.55;
   cursor: not-allowed;
@@ -510,9 +512,8 @@ main{max-width:994px;width:92%}
 ================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
   #order-fields #submit-btn {
     animation: none !important;
+    transform: none !important;
   }
-
 }
