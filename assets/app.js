@@ -29,7 +29,7 @@
   var svc = api.api;
   var gid = (params.get('g') || '').trim();
 
-  var STATUS_TEXT = { upcoming: '距離開放', open: '受付中', full: '已滿額', closed: '已截止' };
+  var STATUS_TEXT = { upcoming: '距離開放', open: '受理中', full: '已滿額', closed: '已截止' };
   var ERR_TEXT = {
     nickname: '請填寫暱稱', account: '請填寫社群帳號', items_empty: '請至少選擇一項商品',
     check: '請勾選這一項', qty: '數量超過每單上限', unknown: '品項已不存在，請重新整理'
