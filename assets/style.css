@@ -424,17 +424,21 @@ main{max-width:994px;width:92%}
   height: 800px !important;
 }
 /* =================================
-   送出委託按鈕・輕微縮放動畫
+   送出委託按鈕・輕微呼吸縮放
+   不使用 transform，避免影響原本手指/提示定位
 ================================= */
 
 #order-fields #submit-btn {
   display: block;
+
   width: fit-content !important;
   min-width: 0 !important;
   max-width: 100%;
   min-height: 0;
 
   margin: 24px auto 8px;
+
+  /* 基準尺寸 */
   padding: 12px 26px !important;
 
   background: #f1e8dc !important;
@@ -447,49 +451,68 @@ main{max-width:994px;width:92%}
   font-weight: 600;
   letter-spacing: 1px;
 
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    padding 0.3s ease;
 }
 
-/* 輕微縮放動畫 */
-#submit-btn:not(:disabled) {
+
+/* =================================
+   用 padding 做輕微放大效果
+   不碰 transform
+================================= */
+
+#order-fields #submit-btn:not(:disabled) {
   animation: submit-pulse 2.4s ease-in-out infinite;
 }
 
+
 @keyframes submit-pulse {
-  0%, 60%, 100% {
-    transform: scale(1);
+
+  0%,
+  60%,
+  100% {
+    padding:
+      12px 26px !important;
   }
+
   30% {
-    transform: scale(1.045);
+    padding:
+      13px 28px !important;
   }
 }
 
-/* 滑鼠移入 */
+
+/* =================================
+   滑鼠移入
+================================= */
+
 #order-fields #submit-btn:not(:disabled):hover {
   background: #e9ddce !important;
   animation-play-state: paused;
 }
 
-/* 禁止填單時停止動畫 */
-#submit-btn:disabled {
-  animation: none;
+
+/* =================================
+   禁止填單時停止動畫
+================================= */
+
+#order-fields #submit-btn:disabled {
+  animation: none !important;
+
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* 防止舊版手指圖示殘留 */
-.submit-hand {
-  display: none !important;
-}
 
-/* 減少動畫模式 */
+/* =================================
+   減少動畫模式
+================================= */
+
 @media (prefers-reduced-motion: reduce) {
-  #submit-btn {
+
+  #order-fields #submit-btn {
     animation: none !important;
   }
-}
-/* 徹底移除舊版送出手指 */
-.submit-hand,
-#submit-btn svg {
-  display: none !important;
+
 }
