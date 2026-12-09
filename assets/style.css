@@ -517,3 +517,80 @@ main{max-width:994px;width:92%}
     transform: none !important;
   }
 }
+/* =================================
+   表單開放提示：動畫沙漏
+================================= */
+
+#form-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  position: relative;
+}
+
+
+/* 沙漏外框 */
+#form-lock::before {
+  content: "";
+
+  width: 16px;
+  height: 22px;
+
+  flex: none;
+
+  border-top: 3px solid #9a7658;
+  border-bottom: 3px solid #9a7658;
+
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent 46%,
+      #d8b98e 47%,
+      #d8b98e 53%,
+      transparent 54%
+    ),
+    linear-gradient(
+      to bottom left,
+      transparent 46%,
+      #d8b98e 47%,
+      #d8b98e 53%,
+      transparent 54%
+    );
+
+  border-radius: 2px;
+
+  transform-origin: center;
+
+  animation:
+    hourglass-turn 4.8s ease-in-out infinite;
+}
+
+
+/* 旋轉一圈 → 停一段時間 */
+@keyframes hourglass-turn {
+
+  0% {
+    transform: rotate(0deg);
+  }
+
+  14% {
+    transform: rotate(360deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+/* 減少動畫模式 */
+@media (prefers-reduced-motion: reduce) {
+
+  #form-lock::before {
+    animation: none;
+  }
+
+}
