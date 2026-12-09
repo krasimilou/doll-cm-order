@@ -243,11 +243,28 @@ function amountOf(lines, groupItems) {
 }
 
 /* 時間以台北 (+8) 計算，不依賴執行環境時區 */
-function makeOrderId(groupId, date, rand4) {
-  var t = new Date(date.getTime() + 8 * 3600 * 1000);
-  var ymd = String(t.getUTCFullYear()).slice(2) + pad2_(t.getUTCMonth() + 1) + pad2_(t.getUTCDate());
-  var hms = pad2_(t.getUTCHours()) + pad2_(t.getUTCMinutes()) + pad2_(t.getUTCSeconds());
-  return str_(groupId).toUpperCase() + '-' + ymd + '-' + hms + '-' + str_(rand4).toUpperCase();
+function makeOrderId(groupId, orderRows) {
+  var period = String(groupId).trim().toUpperCase();
+
+  period = period.replace(/^20(\d{4})-Q([1-4])$/, '$1Q$2');
+
+  var prefix = 'CM-' + period + '-';
+  var col = ORDER_COLS.indexOf('訂單編號');
+  var max = 0;
+
+  (orderRows || []).forEach(function(row) {
+    var id = plain_(row[col]);
+
+    if (id.indexOf(prefix) === 0) {
+      var suffix = id.slice(prefix.length);
+
+      if (/^\d+$/.test(suffix)) {
+        max = Math.max(max, Number(suffix));
+      }
+    }
+  });
+
+  return prefix + String(max + 1).padStart(3, '0');
 }
 
 function linesText(lines, field) {
