@@ -391,5 +391,5 @@ main{max-width:994px;width:92%}
 }
 /* 成品展示圖片四角圓角 */
 .doll-carousel .carousel-slide img {
-  border-radius: 14px;
+  border-radius: 16px;
 }
