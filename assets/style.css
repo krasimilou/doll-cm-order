@@ -488,3 +488,8 @@ main{max-width:994px;width:92%}
     animation: none !important;
   }
 }
+/* 徹底移除舊版送出手指 */
+.submit-hand,
+#submit-btn svg {
+  display: none !important;
+}
