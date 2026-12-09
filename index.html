@@ -112,9 +112,17 @@
       </div>
 
       <form class="card" id="order-form" novalidate>
-        <h2>📝委託資料</h2>
-        <div id="form-lock" class="form-lock" hidden></div>
-        <button type="button" class="btn btn-ghost" id="retry-btn" hidden>重試原單／確認結果</button><fieldset id="order-fields">
+
+  <!-- 開放前／關閉時的告知 -->
+  <div id="form-lock" class="form-lock" hidden></div>
+
+  <h2>📝委託資料</h2>
+
+  <button type="button" class="btn btn-ghost" id="retry-btn" hidden>
+    重試原單／確認結果
+  </button>
+
+  <fieldset id="order-fields">
           <div class="field quota-picker"><div id="cart-list" class="cart-list"></div><p class="err" data-err="items_empty"></p><div id="totals" hidden></div></div>
           <p class="muted small" id="g-cap"></p>
           <p class="note" id="g-note" hidden></p>
