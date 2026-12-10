@@ -327,12 +327,12 @@ main{max-width:994px;width:92%}
 /* 名額狀況 */
 #quota-list .quota-top {
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-#quota-list .quota-status {
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
+#quota-list .quota-name {
+  display: none;
 }
 
 /* 名額充足：馬卡龍綠 */
