@@ -1,96 +1,96 @@
-/* 色彩變數 */
+/* 主色在這裡改（見《使用說明》改主色） */
 :root {
-  --main: #b48e6c;
-  --main-dark: #9a7658;
-  --soft: #f0e5d6;
-  --bg: #f6f1eb;
-  --ink: #796554;
-  --muted: #887460;
-  --line: #e4d8c8;
-  --ok: #e8f2e9;
+  --main: #b48e6c;       /* 主色：按鈕、大字、進度條 */
+  --main-dark: #9a7658;  /* 深主色：按下、標題 */
+  --soft: #f0e5d6;       /* 淡主色：徽章、小卡底 */
+  --bg: #f6f1eb;         /* 頁面底色 */
+  --ink: #796554;        /* 文字 */
+  --muted: #887460;      /* 次要文字 */
+  --line: #e4d8c8;       /* 邊框 */
+  --ok: #e8f2e9;         /* 正取底色 */
   --ok-ink: #3f6b47;
-  --part: #fbf1df;
+  --part: #fbf1df;       /* 部分正取底色 */
   --part-ink: #8a6420;
-  --none: #f3eee8;
+  --none: #f3eee8;       /* 未錄取底色 */
   --none-ink: #887460;
   --warn: #c0392b;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  margin: 0; background: var(--bg); color: var(--ink);
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 16px; line-height: 1.6;
 }
+main { max-width: 520px; margin: 0 auto; padding: 16px 16px 8px; }
+[hidden] { display: none !important; }
+a { color: var(--main-dark); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+.loading { text-align: center; color: var(--muted); padding: 40px 0; }
 
-main {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 16px 16px 8px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-a {
-  color: var(--main-dark);
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.small {
-  font-size: 13px;
-}
-
-.center {
-  text-align: center;
-}
-
-.loading {
-  text-align: center;
-  color: var(--muted);
-  padding: 40px 0;
-}
-
-/* 卡片 */
 .card {
-  background: #fff;
-  border-radius: 22px;
-  padding: 22px 20px;
-  margin: 0 0 16px;
+  background: #fff; border-radius: 22px; padding: 22px 20px; margin: 0 0 16px;
   box-shadow: 0 4px 18px rgba(120, 80, 80, .06);
 }
+.card h2 { font-size: 18px; margin: 0 0 14px; }
 
-.card h2 {
-  font-size: 18px;
-  margin: 0 0 14px;
+/* 狀態卡 */
+.hero { text-align: center; padding: 28px 20px; }
+.hero-icon { font-size: 52px; line-height: 1.1; }
+.hero h1 { font-size: 23px; margin: 10px 0 2px; letter-spacing: 1px; }
+.eng { margin: 0 0 14px; font-size: 12px; letter-spacing: 4px; color: var(--muted); }
+.badge { display: inline-block; padding: 6px 18px; border-radius: 99px; background: var(--soft); color: var(--main-dark); font-weight: 700; font-size: 14px; }
+.big { font-size: 40px; font-weight: 700; color: var(--main); margin: 10px 0 0; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.big.open { animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+#g-sub { margin: 2px 0 0; font-size: 14px; }
+
+/* 名額卡 */
+.quota-list { display: grid; gap: 12px; }
+.quota { display: flex; gap: 12px; align-items: center; background: #fbf7f1; border-radius: 16px; padding: 12px 14px; }
+.quota-main { flex: 1; min-width: 0; }
+.quota-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.quota-name { overflow-wrap: anywhere; }
+.quota-num { flex: none; font-variant-numeric: tabular-nums; }
+.price { font-weight: 400; color: var(--muted); font-size: 14px; }
+.bar { height: 10px; border-radius: 99px; background: #ede2d3; margin: 8px 0 4px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 99px; background: var(--main); opacity: .7; transition: width .6s ease; }
+.quota-left { font-size: 13px; color: var(--muted); }
+.quota.full .quota-left { color: var(--main-dark); font-weight: 700; }
+.thumb { flex: none; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--soft); border: 0; padding: 0; cursor: zoom-in; }
+.thumb-emoji { flex: none; width: 64px; height: 64px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; font-size: 30px; }
+.note { white-space: pre-line; background: var(--soft); border-radius: 12px; padding: 10px 14px; margin: 12px 0 0; font-size: 14px; }
+
+/* 表單 */
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset:disabled { opacity: .55; }
+.form-lock { background: var(--soft); color: var(--main-dark); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 700; text-align: center; }
+.field { margin: 0 0 18px; }
+.q { display: block; font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+.q i { color: var(--warn); font-style: normal; }
+input:not([type=checkbox]) {
+  width: 100%; font: inherit; color: inherit; background: #fff; min-height: 48px;
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
 }
+input:focus { outline: 3px solid var(--soft); border-color: var(--main); }
+.hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.err { color: var(--warn); font-size: 14px; margin: 6px 0 0; }
+.err:empty { display: none; }
+.has-err input { border-color: var(--warn); }
 
-/* 品牌與狀態 */
-.hero {
-  text-align: center;
-  padding: 28px 20px;
+.cart-list { display: grid; gap: 10px; }
+.cart-item { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.cart-item .thumb, .cart-item .thumb-emoji { width: 44px; height: 44px; font-size: 22px; border-radius: 10px; }
+.cart-info { flex: 1; min-width: 0; font-size: 15px; }
+.cart-info b { display: block; overflow-wrap: anywhere; }
+.cart-warn { display: block; font-size: 12px; color: var(--main-dark); }
+.cart-item .err { margin: 2px 0 0; font-size: 12px; }
+.stepper { flex: none; display: flex; align-items: center; gap: 4px; }
+.stepper button {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+  font: inherit; font-size: 22px; color: var(--main-dark); cursor: pointer; line-height: 1;
 }
-
-.hero-icon {
-  font-size: 52px;
-  line-height: 1.1;
-}
-
-.hero h1 {
-  font-size: 23px;
-  margin: 10px 0 2px;
-  letter-spacing: 1px;
+.stepper button:disabled { opacity: .35; cursor: default; }
