@@ -535,13 +535,13 @@ main{max-width:994px;width:92%}
 #form-lock::before {
   content: "";
 
-  width: 16px;
-  height: 22px;
+  width: 14px;
+  height: 20px;
 
   flex: none;
 
-  border-top: 3px solid #9a7658;
-  border-bottom: 3px solid #9a7658;
+  border-top: 2.5px solid #9a7658;
+  border-bottom: 2.5px solid #9a7658;
 
   background:
     linear-gradient(
