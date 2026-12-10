@@ -234,7 +234,7 @@
     $$('#cart-list button').forEach(function(b){if(!open || state.submitting || !$('#result').hidden) b.disabled=true;});
     var lock = $('#form-lock');
     lock.hidden = open;
-    lock.textContent = s === 'upcoming' ? '倒數結束就可以填寫，不需F5重整' : s === 'full' ? '本次委託已滿額，感謝支持！' : '本次委託已關閉';
+    lock.textContent = s === 'upcoming' ? '倒數結束後將自動開放填寫，約 ５ 秒內完成切換，不需 F5 重整。' : s === 'full' ? '本次委託已滿額，感謝支持！' : '本次委託已關閉';
   }
 
   /* 每秒：倒數、到點重抓、開放期間定時更新名額 */
