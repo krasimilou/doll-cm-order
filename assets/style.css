@@ -403,8 +403,6 @@ main{max-width:994px;width:92%}
   display: block;
   margin-top: -80px !important;
   height: 800px !important;
-  color-scheme: light;
-  background: #ffffff;
 }
 /* 隱藏 Notion 頂部工具列 */
 #guide-content {
