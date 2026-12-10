@@ -12,14 +12,41 @@ var api = (function () {
       .catch(function (e) { console.error('[GBF] network', e); return { ok: false, reason: 'network' }; });
   }
 
-  var realApi = {
-    list: function () { return call(API_URL + '?action=list'); },
-    group: function (g) { return call(API_URL + '?action=group&g=' + encodeURIComponent(g)); },
-    submit: function (order) {
-      // text/plain 避免 CORS 預檢（Apps Script 不處理 OPTIONS）
-      return call(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(order) });
-    }
-  };
+ var realApi = {
+
+  list: function () {
+    return call(
+      API_URL
+        + '?action=list'
+        + '&_t='
+        + Date.now(),
+      { cache: 'no-store' }
+    );
+  },
+
+  group: function (g) {
+    return call(
+      API_URL
+        + '?action=group&g='
+        + encodeURIComponent(g)
+        + '&_t='
+        + Date.now(),
+      { cache: 'no-store' }
+    );
+  },
+
+  submit: function (order) {
+    // text/plain 避免 CORS 預檢（Apps Script 不處理 OPTIONS）
+    return call(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify(order)
+    });
+  }
+
+};
 
   /* ---------- 假後端 ---------- */
   var KEY = 'itosubi-mock-v1';
