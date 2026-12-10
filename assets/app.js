@@ -246,11 +246,27 @@
     statusEl.dataset.status = g.status;
     if (g.status === 'upcoming') {
       var left = g.openAt - serverNow();
-      if (left <= 0 && !state.refreshing && Date.now() >= state.retryAt) {
-        console.log('[GBF] countdown reached 0, confirming with server');
-        state.retryAt = Date.now() + 1000; // 伺服器仍說未開放時，1 秒後再問（搶單時每秒都重要）
-        loadGroup();
-      }
+     if (left <= 0) {
+  // 倒數到 0：先依校正後的伺服器時間立即開放前端
+  g.status = 'open';
+
+  console.log('[GBF] countdown reached 0, opening locally');
+
+  // 立即解除表單鎖定
+  renderLock();
+
+  // 立即更新上方狀態
+  statusEl.textContent = statusLabel(g);
+  statusEl.dataset.status = 'open';
+
+  // 同時背景向 Apps Script 重新確認最新狀態與名額
+  if (!state.refreshing && Date.now() >= state.retryAt) {
+    state.retryAt = Date.now() + 1000;
+    loadGroup();
+  }
+
+  return;
+}
     } else if (g.status === 'open' || g.status === 'full') {
       if (g.closeAt && serverNow() > g.closeAt && !state.refreshing && Date.now() >= state.retryAt) {
         state.retryAt = Date.now() + 3000;
