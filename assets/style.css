@@ -302,8 +302,8 @@ main{max-width:994px;width:92%}
 @media (min-width: 768px) {
   body {
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+      linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
     background-size: 18px 18px;
   }
 }
