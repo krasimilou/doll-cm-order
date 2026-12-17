@@ -194,7 +194,7 @@
     var pct = total > 0 ? Math.max(0, Math.min(100, remaining / total * 100)) : 0;
     var level = pct === 0 ? 'empty' : pct <= 25 ? 'low' : pct <= 50 ? 'medium' : 'enough';
     var status = {empty:'已額滿',low:'即將額滿',medium:'名額有限',enough:'名額充足'}[level];
-    $('#quota-list').innerHTML = '<div class="quota quota-' + level + '"><div class="quota-main"><div class="quota-top"><span class="quota-name">本期委託額度</span><span class="quota-status">' + status + '</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
+    $('#quota-list').innerHTML = '<div class="quota quota-' + level + '"><div class="quota-main"><div class="quota-top"><span class="quota-name">委託額度</span><span class="quota-status">' + status + '</span></div><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div></div>';
   }
 
   function buildCart() {
