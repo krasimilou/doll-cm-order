@@ -592,3 +592,129 @@ main{max-width:994px;width:92%}
   }
 
 }
+/* ==========================================
+   本期委託工期｜每期手動更新
+========================================== */
+
+:root {
+  --production-period: "２０２７年３－６月";
+  --production-note: "因適逢農曆春節，本期委託將統一於３月開工。";
+}
+
+
+/* ==========================================
+   工期共用設定
+========================================== */
+
+.production-info {
+  text-align: center;
+  color: var(--main-dark);
+  line-height: 1.7;
+}
+
+.production-period::before {
+  content: var(--production-period);
+}
+
+.production-note::before {
+  content: var(--production-note);
+}
+
+.production-note {
+  font-size: 13px;
+  font-weight: 400;
+  color: #99816a;
+}
+
+
+/* ==========================================
+   第一頁：委託工期
+========================================== */
+
+.production-home {
+  width: 85%;
+  max-width: 440px;
+
+  margin: 16px auto 0;
+  padding: 14px 16px;
+
+  background: #faf6f0;
+  border-radius: 14px;
+}
+
+.production-home .production-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #99816a;
+  letter-spacing: 1px;
+}
+
+.production-home .production-period {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 4px 0;
+}
+
+
+/* ==========================================
+   第二頁：精簡工期
+========================================== */
+
+.production-group {
+  margin: 18px auto 0;
+  padding: 14px 8px 0;
+
+  border-top: 1px dashed var(--line);
+}
+
+.production-group .production-title,
+.production-group .production-period {
+  display: inline;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.production-group .production-title::after {
+  content: "｜";
+  color: #c4a98b;
+  margin: 0 4px;
+}
+
+.production-group .production-note {
+  margin-top: 4px;
+}
+
+
+/* ==========================================
+   首頁非受理期間隱藏工期
+========================================== */
+
+#home:has(#home-guide[hidden]) .production-home {
+  display: none;
+}
+
+
+/* ==========================================
+   手機版調整
+========================================== */
+
+@media (max-width: 600px) {
+  .production-home {
+    width: 100%;
+    padding: 12px 10px;
+  }
+
+  .production-home .production-period {
+    font-size: 20px;
+  }
+
+  .production-group .production-title,
+  .production-group .production-period {
+    font-size: 15px;
+  }
+
+  .production-note {
+    font-size: 12px;
+  }
+}
