@@ -666,10 +666,10 @@ main{max-width:994px;width:92%}
 ========================================== */
 
 .production-group {
-  margin: 18px auto 0;
-  padding: 14px 8px 0;
+  margin: 0 auto 22px;
+  padding: 0 8px 18px;
 
-  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
 }
 
 .production-group .production-title,
