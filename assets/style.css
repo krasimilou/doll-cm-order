@@ -725,3 +725,35 @@ main{max-width:994px;width:92%}
     font-size: 12px;
   }
 }
+/* =================================
+   表單開放提示：補充說明
+================================= */
+
+#form-lock-note {
+  width: 80%;
+  margin: -4px auto 22px;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.3px;
+
+  color: #a18c77;
+  text-align: center;
+
+  display: none;
+}
+
+/* 僅於倒數期間顯示補充說明 */
+#group:has(#g-status[data-status="upcoming"])
+#form-lock:not([hidden]) + #form-lock-note {
+  display: block;
+}
+
+/* 手機版 */
+@media (max-width: 600px) {
+  #form-lock-note {
+    width: 100%;
+    padding: 0 4px;
+  }
+}
