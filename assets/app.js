@@ -493,3 +493,142 @@
   root.querySelector('.prev').addEventListener('click',function(){go(index-1);});root.querySelector('.next').addEventListener('click',function(){go(index+1);});
   var viewport=root.querySelector('.carousel-viewport');viewport.addEventListener('touchstart',function(e){start=e.changedTouches[0];},{passive:true});viewport.addEventListener('touchend',function(e){if(!start)return;var end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;start=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(index+(dx<0?1:-1));},{passive:true});go(0);
 })();
+/* ==========================================
+   表單滾動進度｜連續圓點縮放
+========================================== */
+
+(function () {
+
+  function initScrollProgress() {
+
+    var form = document.getElementById('order-form');
+    var group = document.getElementById('group');
+    var status = document.getElementById('g-status');
+
+    if (!form || !group || !status) return;
+
+    /* 圓點數量 */
+    var count = 17;
+
+    var rail = document.createElement('div');
+    rail.id = 'form-scroll-progress';
+    rail.hidden = true;
+    rail.setAttribute('aria-hidden', 'true');
+
+    var dots = [];
+
+    for (var i = 0; i < count; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'progress-dot';
+      rail.appendChild(dot);
+      dots.push(dot);
+    }
+
+    document.body.appendChild(rail);
+
+    var pending = false;
+
+    function update() {
+
+      pending = false;
+
+      var rect = form.getBoundingClientRect();
+
+      /* 僅於正式受理及表單可見時顯示 */
+      var visible =
+        !group.hidden &&
+        !form.hidden &&
+        status.dataset.status === 'open' &&
+        rect.top < window.innerHeight &&
+        rect.bottom > 0 &&
+        window.innerWidth > 768;
+
+      rail.hidden = !visible;
+
+      if (!visible) return;
+
+      /* 路標與表單右側邊緣的距離 */
+      var edgeOffset = 14;
+
+      rail.style.right =
+        Math.max(
+          4,
+          window.innerWidth - rect.right + edgeOffset
+        ) + 'px';
+
+      /* 計算目前滾動進度 */
+      var distance = Math.max(
+        1,
+        rect.height - window.innerHeight
+      );
+
+      var progress = Math.max(
+        0,
+        Math.min(1, -rect.top / distance)
+      );
+
+      var position = progress * (count - 1);
+
+      dots.forEach(function (dot, index) {
+
+        var d = Math.abs(index - position);
+
+        /* 放大幅度 */
+        var scale =
+          1 + 2 * Math.exp(-Math.pow(d / 1.35, 2));
+
+        /* 顏色深淺 */
+        var opacity =
+          0.45 + 0.55 * Math.exp(-Math.pow(d / 2, 2));
+
+        dot.style.transform = 'scale(' + scale + ')';
+        dot.style.opacity = opacity;
+
+      });
+    }
+
+    function scheduleUpdate() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(update);
+    }
+
+    window.addEventListener(
+      'scroll',
+      scheduleUpdate,
+      { passive: true }
+    );
+
+    window.addEventListener('resize', scheduleUpdate);
+
+    /* 偵測委託狀態及表單顯示狀態 */
+    var observer = new MutationObserver(scheduleUpdate);
+
+    observer.observe(status, {
+      attributes: true,
+      attributeFilter: ['data-status']
+    });
+
+    observer.observe(group, {
+      attributes: true,
+      attributeFilter: ['hidden']
+    });
+
+    observer.observe(form, {
+      attributes: true,
+      attributeFilter: ['hidden']
+    });
+
+    scheduleUpdate();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener(
+      'DOMContentLoaded',
+      initScrollProgress
+    );
+  } else {
+    initScrollProgress();
+  }
+
+})();
