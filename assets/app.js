@@ -535,13 +535,10 @@
       var rect = form.getBoundingClientRect();
 
       /* 僅於正式受理及表單可見時顯示 */
-      var visible =
-        !group.hidden &&
-        !form.hidden &&
-        status.dataset.status === 'open' &&
-        rect.top < window.innerHeight &&
-        rect.bottom > 0 &&
-        window.innerWidth > 768;
+var visible =
+  !group.hidden &&
+  !form.hidden &&
+  window.innerWidth > 768;
 
       rail.hidden = !visible;
 
