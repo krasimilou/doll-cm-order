@@ -768,3 +768,68 @@ main{max-width:994px;width:92%}
 
   padding: 10px 16px;
 }
+/* ==========================================
+   表單滾動進度｜縫線圓點
+========================================== */
+
+#form-scroll-progress {
+  position: fixed;
+  top: 50%;
+  right: 30px;
+  transform: translateY(-50%);
+
+  width: 24px;
+  height: 260px;
+  max-height: 55vh;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* 中央淡色虛線 */
+#form-scroll-progress::before {
+  content: "";
+  position: absolute;
+
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+
+  border-left: 1px dashed #ded0be;
+  transform: translateX(-50%);
+}
+
+/* 圓點 */
+#form-scroll-progress .progress-dot {
+  position: relative;
+
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: #b29472;
+
+  transform: scale(1);
+  transform-origin: center;
+  opacity: 0.45;
+
+  will-change: transform, opacity;
+}
+
+/* 隱藏狀態 */
+#form-scroll-progress[hidden] {
+  display: none;
+}
+
+/* 手機及窄螢幕暫不顯示 */
+@media (max-width: 768px) {
+  #form-scroll-progress {
+    display: none;
+  }
+}
