@@ -544,6 +544,33 @@ var visible =
 
       if (!visible) return;
 
+       /* 限制進度線於表單卡片的可見範圍 */
+var safeTop = Math.max(24, rect.top + 24);
+
+var safeBottom = Math.min(
+  window.innerHeight - 24,
+  rect.bottom - 24
+);
+
+var availableHeight = safeBottom - safeTop;
+
+/* 可見空間不足時暫時隱藏 */
+if (availableHeight < 180) {
+  rail.hidden = true;
+  return;
+}
+
+var railHeight = Math.min(
+  480,
+  window.innerHeight * 0.65,
+  availableHeight
+);
+
+rail.style.height = railHeight + 'px';
+
+rail.style.top =
+  (safeTop + safeBottom) / 2 + 'px';
+
       /* 路標與表單右側邊緣的距離 */
       var edgeOffset = 14;
 
@@ -572,11 +599,11 @@ var visible =
 
         /* 放大幅度 */
         var scale =
-          1 + 2 * Math.exp(-Math.pow(d / 1.35, 2));
+  1 + 1.5 * Math.exp(-Math.pow(d / 1.35, 2));
 
         /* 顏色深淺 */
         var opacity =
-          0.45 + 0.55 * Math.exp(-Math.pow(d / 2, 2));
+  0.6 + 0.4 * Math.exp(-Math.pow(d / 2, 2));
 
         dot.style.transform = 'scale(' + scale + ')';
         dot.style.opacity = opacity;
