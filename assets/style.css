@@ -779,8 +779,8 @@ main{max-width:994px;width:92%}
   transform: translateY(-50%);
 
   width: 24px;
-  height: 260px;
-  max-height: 55vh;
+height: 680px;
+max-height: 80vh;
 
   display: flex;
   flex-direction: column;
