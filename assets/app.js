@@ -561,8 +561,8 @@ if (availableHeight < 180) {
 }
 
 var railHeight = Math.min(
-  480,
-  window.innerHeight * 0.65,
+  680,
+  window.innerHeight * 0.8,
   availableHeight
 );
 
