@@ -2,7 +2,59 @@
 <html lang="zh-Hant-TW">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>繡線與布料色卡</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;padding:0;color-scheme:light;background:#fff;color:#806a54;font-family:system-ui,'Noto Sans TC',sans-serif}main{max-width:1450px;margin:auto;padding:4px 0 8px}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #99816a;outline-offset:2px}.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;border:1px solid #e5d9ca;background:#f7f3ed;border-radius:10px;padding:10px 4px;font-size:14px}.tabs button[aria-selected=true]{background:#dfcdb8;border-color:#c9b298;font-weight:700}.viewport{position:relative;overflow:hidden;border-radius:12px;background:#f7f5f1;aspect-ratio:1451/1023;touch-action:pan-y}.track{display:flex;height:100%;transition:transform .35s ease}.slide{flex:0 0 100%;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}.slide a{display:block;width:100%;height:100%}.slide img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}.arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:#ffffffe6;width:36px;height:36px;font-size:26px;line-height:1;display:grid;place-items:center;box-shadow:0 1px 5px #0001}.prev{left:8px}.next{right:8px}.info{text-align:center;margin-top:9px;font-size:13px}.dots{display:flex;justify-content:center;gap:2px;flex-wrap:wrap;margin:3px 0}.dot{border:0;background:transparent;width:16px;height:20px;padding:0;display:grid;place-items:center}.dot:after{content:'';width:7px;height:7px;border-radius:50%;background:#ded3c6}.dot.active:after{background:#99816a}.hint{font-size:12px;color:#99816a;margin:2px 0 0}@media(prefers-reduced-motion:reduce){.track{transition:none}}
+*{box-sizing:border-box}html,body{margin:0;padding:0;color-scheme:light;background:#fff;color:#806a54;font-family:system-ui,'Noto Sans TC',sans-serif}main{max-width:1450px;margin:auto;padding:4px 0 8px}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #99816a;outline-offset:2px}
+/* 資料夾頁籤 */
+.tabs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid #c9bca9;
+}
+
+.tabs button {
+  position: relative;
+  flex: 0 0 auto;
+  border: 1px solid #d8d0c5;
+  border-radius: 9px 9px 0 0;
+  background: #fff;
+  padding: 10px 20px;
+  margin-bottom: -1px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #a3998c;
+}
+
+/* 頁籤緊貼，共用輪廓線 */
+.tabs button + button {
+  margin-left: -1px;
+}
+
+/* 選取中的頁籤 */
+.tabs button[aria-selected=true] {
+  z-index: 1;
+  background: #fff;
+  border-color: #c9bca9;
+  border-bottom-color: #fff;
+  color: #806a54;
+  font-weight: 700;
+}
+
+/* 文字下半部的平整底色 */
+.tabs button[aria-selected=true]::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 10px;
+  height: 9px;
+  background: #e9dcc6;
+  border-radius: 1px;
+  z-index: -1;
+  pointer-events: none;
+}
+.viewport{position:relative;overflow:hidden;border-radius:0 0 12px 12px;background:#fff;aspect-ratio:1451/1023;touch-action:pan-y}.track{display:flex;height:100%;transition:transform .35s ease}.slide{flex:0 0 100%;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}.slide a{display:block;width:100%;height:100%}.slide img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}.arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:#ffffffe6;width:36px;height:36px;font-size:26px;line-height:1;display:grid;place-items:center;box-shadow:0 1px 5px #0001}.prev{left:8px}.next{right:8px}.info{text-align:center;margin-top:9px;font-size:13px}.dots{display:flex;justify-content:center;gap:2px;flex-wrap:wrap;margin:3px 0}.dot{border:0;background:transparent;width:16px;height:20px;padding:0;display:grid;place-items:center}.dot:after{content:'';width:7px;height:7px;border-radius:50%;background:#ded3c6}.dot.active:after{background:#99816a}.hint{font-size:12px;color:#99816a;margin:2px 0 0}@media(prefers-reduced-motion:reduce){.track{transition:none}}
 </style></head><body><main>
 <div class="tabs" role="tablist" aria-label="色卡分類"><button id="thread" role="tab" aria-selected="true" aria-controls="gallery">繡線色卡</button><button id="fabric" role="tab" aria-selected="false" aria-controls="gallery" tabindex="-1">短絨毛色卡</button></div>
 <div id="gallery" role="tabpanel" aria-labelledby="thread"><div class="viewport"><div class="track"></div><button class="arrow prev" type="button" aria-label="上一張">‹</button><button class="arrow next" type="button" aria-label="下一張">›</button></div><div class="info"><span class="counter" aria-live="polite"></span><div class="dots"></div><p class="hint">點擊色卡可另開原圖放大查看</p></div></div>
