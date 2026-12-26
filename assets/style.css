@@ -835,3 +835,13 @@ max-height: 80vh;
     display: none;
   }
 }
+/* 固定網站與內嵌框架使用淺色模式 */
+html, body {
+  color-scheme: only light;
+}
+
+#guide-content,
+#guide-content iframe {
+  color-scheme: only light;
+  background-color: #fff;
+}
