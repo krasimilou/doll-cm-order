@@ -845,3 +845,58 @@ html, body {
   color-scheme: only light;
   background-color: #fff;
 }
+
+/* ==========================================
+   返回委託說明頁｜浮動箭頭
+========================================== */
+
+.back-to-home {
+  position: fixed;
+  top: 50%;
+  left: max(8px, calc((100vw - min(92vw, 994px)) / 2 - 48px));
+  transform: translateY(-50%);
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fff;
+  border: 1px solid #d7c2aa;
+  border-radius: 50%;
+
+  color: #99816a;
+  text-decoration: none;
+
+  z-index: 21;
+  transition: background .2s ease, color .2s ease;
+}
+
+.back-to-home svg {
+  width: 20px;
+  height: 20px;
+}
+
+.back-to-home:hover {
+  background: #f1e8dc;
+  color: #806a54;
+}
+
+/* 手機版 */
+@media (max-width: 768px) {
+  .back-to-home {
+    top: auto;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 12px;
+    transform: none;
+    width: 34px;
+    height: 34px;
+  }
+
+  .back-to-home svg {
+    width: 18px;
+    height: 18px;
+  }
+}
