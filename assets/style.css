@@ -853,7 +853,7 @@ html, body {
 .back-to-home {
   position: fixed;
   top: 50%;
-  left: max(8px, calc((100vw - min(92vw, 994px)) / 2 - 48px));
+  left: calc((100vw - min(92vw, 994px)) / 2 + 24px);
   transform: translateY(-50%);
 
   width: 38px;
@@ -863,11 +863,11 @@ html, body {
   align-items: center;
   justify-content: center;
 
-  background: #fff;
-  border: 1px solid #d7c2aa;
-  border-radius: 50%;
+  background: #c4ad91;
+border: 1px solid transparent;
+border-radius: 50%;
 
-  color: #99816a;
+color: #fff;
   text-decoration: none;
 
   z-index: 21;
@@ -880,8 +880,9 @@ html, body {
 }
 
 .back-to-home:hover {
-  background: #f1e8dc;
-  color: #806a54;
+  .back-to-home:hover {
+  background: #b49b80;
+  color: #fff;
 }
 
 /* 手機版 */
