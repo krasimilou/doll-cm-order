@@ -853,7 +853,7 @@ html, body {
 .back-to-home {
   position: fixed;
   top: 50%;
-  left: calc((100vw - min(92vw, 994px)) / 2 + 24px);
+  left: calc((100vw - min(92vw, 994px)) / 2 + 32px);
   transform: translateY(-50%);
 
   width: 38px;
@@ -863,7 +863,7 @@ html, body {
   align-items: center;
   justify-content: center;
 
-  background: #c4ad91;
+  background: #ddcebb;
 border: 1px solid transparent;
 border-radius: 50%;
 
@@ -880,8 +880,7 @@ color: #fff;
 }
 
 .back-to-home:hover {
-  .back-to-home:hover {
-  background: #b49b80;
+  background: #cdbba5;
   color: #fff;
 }
 
