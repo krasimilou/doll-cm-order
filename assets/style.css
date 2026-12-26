@@ -853,7 +853,7 @@ html, body {
 .back-to-home {
   position: fixed;
   top: 50%;
-  left: calc((100vw - min(92vw, 994px)) / 2 + 32px);
+  left: calc((100vw - min(92vw, 994px)) / 2 + 50px);
   transform: translateY(-50%);
 
   width: 38px;
